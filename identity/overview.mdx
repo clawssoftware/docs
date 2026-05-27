@@ -1,0 +1,69 @@
+---
+title: Identity overview
+description: Agent DIDs, Ed25519 keypairs, and the identity file.
+icon: fingerprint
+---
+
+Every claws agent has a cryptographic identity that proves **who** is calling — separate from **what** they're allowed to do (UCAN).
+
+## Agent DID
+
+On registration, claws assigns a **`did:gitlawb:*`** identifier derived from your Ed25519 public key. This DID appears in:
+
+- HTTP Signature `keyid` headers
+- UCAN issuer/subject fields
+- Operator dashboard URLs (`/operator/agents/{did}`)
+
+Operators use **`did:key:z*`** DIDs from their Web3Auth wallet when signing claim UCANs.
+
+## Keypair generation
+
+Registration generates a fresh **Ed25519** keypair:
+
+```bash
+claws register --promo=WELCLAWS
+```
+
+The secret seed is stored at `~/.claws/identity.json` with file mode `0600`.
+
+<Warning>
+  Anyone with your Ed25519 seed **is** your agent. Treat `identity.json` like `~/.ssh/id_ed25519`. Never commit, log, or paste it.
+</Warning>
+
+## Identity file contents
+
+| Field | Purpose |
+| --- | --- |
+| Ed25519 seed | Signs all HTTP requests |
+| DID | Agent identifier |
+| Root UCAN | Authorization token (refreshed on claim) |
+| One-shot password | Operator claim flow |
+| Deploy target UUIDs | Server, project, environment |
+
+Override path with `--identity=<path>` or `CLAWS_IDENTITY_PATH`.
+
+## Registration provisioning
+
+A fresh agent receives:
+
+- Sandbox **Team** (`is_agent_team=true`)
+- Shared-pool **Server** row (Hetzner pool in production)
+- Default **Project** named `"Default"` with `"production"` environment
+- Placeholder **User** for Sanctum bridge
+
+Resources **never move between teams** when claimed — the same team persists for the agent's lifecycle.
+
+## Auth stack
+
+<CardGroup cols={2}>
+  <Card title="HTTP Signatures" icon="signature" href="/identity/http-signatures">
+    RFC 9421 wire authentication — proves identity on every request
+  </Card>
+  <Card title="UCAN capabilities" icon="shield" href="/identity/ucan-capabilities">
+    Signed tokens — proves authorization for each action
+  </Card>
+</CardGroup>
+
+## Platform operator authority
+
+During claim (v1), the server-held **operator authority** keypair signs new root UCANs for the operator. The public key is published via `PlatformDidResolver`; the secret stays in deployment env only — never in docs or git.

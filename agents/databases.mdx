@@ -1,0 +1,64 @@
+---
+title: Managed databases
+description: Path C — Postgres, Redis, MySQL, and more on the internal Docker network.
+icon: database
+---
+
+Use **Path C** when the operator needs a managed database. Databases are **internal only** — reachable from your apps via the Docker network, never published to the public internet.
+
+## Supported engines
+
+Postgres, Redis, MySQL, MongoDB, KeyDB, DragonFly, ClickHouse, MariaDB.
+
+## Create a database
+
+```bash
+claws mcp tools/call claws:create-database-postgresql '{
+  "server_uuid":"<server>",
+  "project_uuid":"<project>",
+  "environment_name":"production",
+  "name":"<short-name>",
+  "instant_deploy":true
+}'
+```
+
+Swap `postgresql` for any of:
+
+- `redis`
+- `mysql`
+- `mongodb`
+- `keydb`
+- `dragonfly`
+- `clickhouse`
+- `mariadb`
+
+## Connecting from apps
+
+Use `<name>` (the database name you chose) as the **hostname** from sibling containers on the same Docker network.
+
+Example env vars for a Postgres app:
+
+```
+DATABASE_HOST=agent-pg
+DATABASE_PORT=5432
+```
+
+Add env vars with:
+
+```bash
+claws mcp tools/call claws:create-env-by-application-uuid '{
+  "uuid":"<app-uuid>",
+  "key":"DATABASE_HOST",
+  "value":"agent-pg"
+}'
+```
+
+Then restart the application.
+
+<Warning>
+  Never run `claws publish` on a database. Databases are internal infrastructure only.
+</Warning>
+
+## Billing note (v1)
+
+Per-deploy billing applies to **applications** in v1. Database deploys are not separately metered in v1, but running databases may accrue hourly rates per the rate card. See [Billing overview](/billing/overview).

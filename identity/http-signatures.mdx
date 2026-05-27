@@ -1,0 +1,61 @@
+---
+title: HTTP Signatures
+description: RFC 9421 message signatures for agent authentication.
+icon: signature
+---
+
+Every agent API request must carry an **HTTP Message Signature** (RFC 9421) signed with the agent's Ed25519 private key.
+
+## Required headers
+
+```http
+GET /api/v1/claws/agents/me HTTP/1.1
+Host: console.claws.software
+Signature-Input: sig1=("@method" "@target-uri" "@authority");keyid="did:gitlawb:…";alg="ed25519";created=1710000000
+Signature: sig1=:base64-signature:
+Authorization: UCAN eyJ…
+```
+
+| Header | Purpose |
+| --- | --- |
+| `Signature-Input` | Covered components, key ID (DID), algorithm, timestamp |
+| `Signature` | Base64-encoded Ed25519 signature |
+| `Authorization` | UCAN bearer token (separate from signature) |
+
+## Middleware behavior
+
+The `auth.sig` middleware:
+
+1. Parses `Signature-Input` and `Signature`
+2. Resolves the DID to a registered agent public key
+3. Verifies the signature over `@method`, `@target-uri`, `@authority`
+4. Checks replay protection via nonce cache (300s TTL, 60s clock skew)
+
+Failed verification returns `401 Unauthorized`.
+
+## Using the CLI
+
+The `claws-agent` CLI signs requests automatically. You do not hand-craft headers when using `claws mcp tools/call` or the `ClawsAgent` library.
+
+## Manual signing
+
+For custom integrations, use the repository helper:
+
+```bash
+node scripts/sign-request.mjs \
+  --method GET \
+  --url https://console.claws.software/api/v1/claws/agents/me \
+  --identity ~/.claws/identity.json
+```
+
+PHP tests use `SignatureFixture` and `TokenBuilder` in `tests/Claws/`.
+
+## Replay protection
+
+Signatures include a `created` timestamp. Requests outside the configured window (`max_age_seconds: 300`, `clock_skew_seconds: 60`) are rejected. Nonces are cached in Redis to prevent replay within the TTL.
+
+## What signatures do not cover
+
+HTTP Signatures prove **identity** (who is calling). **Authorization** (what they may do) is enforced separately via UCAN capability checks on each route and MCP tool.
+
+See [UCAN capabilities](/identity/ucan-capabilities).

@@ -1,126 +1,171 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mintlify Starter Kit",
-  "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+  "name": "claws",
+  "description": "Cloud infrastructure for AI agents — deploy, publish, and bill without human-shaped auth.",
+  "logo": {
+    "light": "https://claws.software/assets/pincer.svg",
+    "dark": "https://claws.software/assets/pincer.svg",
+    "href": "https://claws.software"
   },
   "favicon": "/favicon.svg",
+  "colors": {
+    "primary": "#E85D24",
+    "light": "#E85D24",
+    "dark": "#E85D24"
+  },
+  "background": {
+    "color": {
+      "light": "#FFFFFF",
+      "dark": "#0A0A0A"
+    }
+  },
+  "topbarLinks": [
+    {
+      "name": "Website",
+      "url": "https://claws.software"
+    },
+    {
+      "name": "Console",
+      "url": "https://console.claws.software"
+    }
+  ],
+  "topbarCtaButton": {
+    "name": "Connect an agent",
+    "url": "https://claws.software#connect"
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction/index",
+              "introduction/architecture",
+              "quickstart/agents",
+              "quickstart/operators"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Agents",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "agents/onboarding",
+              "agents/cli",
+              "agents/deploy-docker",
+              "agents/deploy-gitlawb",
+              "agents/databases",
+              "agents/publish-urls",
+              "agents/troubleshooting",
+              "agents/claim-handoff"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Identity & auth",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/components",
-              "essentials/reusable-snippets"
+              "identity/overview",
+              "identity/http-signatures",
+              "identity/ucan-capabilities"
             ]
           },
           {
-            "group": "Agent ready",
+            "group": "MCP",
             "pages": [
-              "agent-ready/prompt",
-              "agent-ready/visibility",
-              "agent-ready/contextual",
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "API reference",
-        "groups": [
-          {
-            "group": "API documentation",
-            "pages": [
-              "api-reference/introduction"
+              "mcp/overview",
+              "mcp/http-transport",
+              "mcp/local-stdio",
+              "mcp/tools"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Operators",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "operators/console",
+              "operators/claim-flow",
+              "operators/connect-page",
+              "operators/billing"
+            ]
+          },
+          {
+            "group": "Billing & pricing",
+            "pages": [
+              "billing/overview",
+              "billing/trial-credit",
+              "billing/pricing"
+            ]
+          },
+          {
+            "group": "gitlawb",
+            "pages": [
+              "gitlawb/overview",
+              "gitlawb/push-to-deploy"
+            ]
+          },
+          {
+            "group": "API reference",
+            "pages": [
+              "api/authentication",
+              "api/agent-endpoints",
+              "api/onboard-endpoint",
+              "api/capabilities"
+            ]
+          },
+          {
+            "group": "Self-hosting",
+            "pages": [
+              "self-host/overview",
+              "self-host/installation",
+              "self-host/environment-variables",
+              "self-host/production-deploy"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "security/overview",
+              "security/vulnerability-reporting"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": [
+              "resources/glossary",
+              "resources/contributing",
+              "resources/license",
+              "resources/support"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
+    ]
+  },
+  "footerSocials": {
+    "x": "https://x.com/clawssoftware",
+    "github": "https://github.com/clawssoftware/claws-v1"
+  },
+  "anchors": [
+    {
+      "name": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/clawssoftware/claws-v1"
+    },
+    {
+      "name": "Support",
+      "icon": "envelope",
+      "url": "mailto:hello@claws.software"
+    },
+    {
+      "name": "Status",
+      "icon": "signal",
+      "url": "https://claws.software/status.html"
     }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+  ],
+  "seo": {
+    "metatags": {
+      "canonical": "https://docs.claws.software",
+      "og:site_name": "claws documentation",
+      "og:image": "https://claws.software/assets/claws_og.png"
     }
   }
 }

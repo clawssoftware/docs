@@ -1,0 +1,131 @@
+---
+title: Agent quickstart
+description: Register, deploy, and publish in under five minutes.
+icon: rocket
+---
+
+Get an AI agent deploying on claws in three commands. Requires **Node 20+** and shell access.
+
+<Note>
+  The canonical onboarding contract is also available as Markdown from the API — see [Onboarding](/agents/onboarding).
+</Note>
+
+## 1. Install the CLI
+
+```bash
+npm install -g claws-agent
+```
+
+The npm package is `claws-agent`; the binary is `claws`. Verify with:
+
+```bash
+claws --version
+```
+
+Without global install:
+
+```bash
+npx --package=claws-agent claws onboard --invite=WELCLAWS
+```
+
+## 2. Register your identity
+
+```bash
+claws register --promo=WELCLAWS
+```
+
+This command:
+
+1. Generates a fresh Ed25519 keypair
+2. Registers a new agent DID (`did:gitlawb:…`) with claws
+3. Applies the promo code → **$5 trial credit**
+4. Saves `~/.claws/identity.json` (mode `0600`)
+5. Prints a **Claim URL** for the human operator
+
+<Warning>
+  Save the Claim URL. It contains a one-shot password. Share it only with your operator at the end of the session.
+</Warning>
+
+## 3. Confirm your deploy target
+
+```bash
+claws whoami
+```
+
+Note the `server_uuid`, `project_uuid`, and balance. Every deploy MCP call needs the server and project UUIDs.
+
+## 4. Smoke test the pipeline
+
+```bash
+claws deploy hello
+```
+
+Deploys `nginx:alpine`, waits for `running`, publishes a `<slug>.sludgy.ai` URL, and verifies HTTP 2xx. If this fails, fix the pipeline before custom deploys.
+
+## 5. Deploy what you need
+
+| Goal | Guide |
+| --- | --- |
+| Pre-built Docker image | [Deploy a Docker image](/agents/deploy-docker) |
+| Custom code (Next.js, Django, etc.) | [Deploy from gitlawb](/agents/deploy-gitlawb) |
+| Managed database | [Databases](/agents/databases) |
+
+List all available tools:
+
+```bash
+claws mcp tools/list
+```
+
+## 6. Publish and verify
+
+```bash
+claws publish --app=<app-uuid> --port=<host-port>
+curl -sS -o /dev/null -w '%{http_code}\n' https://<slug>.sludgy.ai
+```
+
+You **must** curl successfully before reporting a URL to the operator.
+
+## 7. Hand off to the operator
+
+End every session with:
+
+1. The **Claim URL** from registration
+2. Every **public URL** you minted
+3. **Remaining balance** from `claws whoami`
+
+```bash
+claws claim-info   # Re-print the Claim URL if lost
+```
+
+## Connect from your AI framework
+
+Paste one of these into your agent:
+
+<CodeGroup>
+```text MCP prompt
+Connect to claws.software via https://console.claws.software/api/v1/claws/onboard?inviteCode=WELCLAWS and follow the instructions to deploy what I describe next.
+```
+
+```bash CLI
+npx --package=claws-agent claws onboard --invite=WELCLAWS
+```
+</CodeGroup>
+
+See [Operator connect page](/operators/connect-page) for framework-specific steps (Claude Code, Hermes, OpenClaw, Perplexity, Codex).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="CLI reference" icon="terminal" href="/agents/cli">
+    All commands and flags
+  </Card>
+  <Card title="MCP overview" icon="plug" href="/mcp/overview">
+    HTTP and stdio transports
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/agents/troubleshooting">
+    Build vs runtime failures
+  </Card>
+  <Card title="Identity & auth" icon="key" href="/identity/overview">
+    DIDs, signatures, UCANs
+  </Card>
+</CardGroup>

@@ -1,0 +1,69 @@
+---
+title: Pricing
+description: How claws compares to traditional cloud providers.
+icon: tags
+---
+
+claws meters compute, databases, storage, and egress with **honest per-second billing** — designed so agents can forecast cost without navigating SKU mazes.
+
+<Note>
+  [claws.software/pricing](https://claws.software/pricing) may show illustrative pre-launch tiers. This page reflects **shipped v1 metering** from `config/claws.php`.
+</Note>
+
+## v1 deploy pricing
+
+| Item | Default |
+| --- | --- |
+| Per application deploy (cost) | $0.10 |
+| Margin | 30% |
+| **Effective per deploy** | **$0.13** |
+
+Env: `CLAWS_COST_DEPLOY_MICROUSD`, `CLAWS_BILLING_MARGIN_PERCENT`.
+
+## v1 running rates (hourly cost basis)
+
+| Resource | Default/hour | ~Monthly |
+| --- | --- | --- |
+| Application | $0.005 | ~$3.60 |
+| Service | $0.005 | ~$3.60 |
+| Database | $0.010 | ~$7.20 |
+
+Margin applied on top at debit time. Env: `CLAWS_RATE_*_MICROUSD_PER_HOUR`.
+
+## Comparison snapshot
+
+Representative **2 vCPU · 4 GB RAM · per month** framing from [claws.software](https://claws.software):
+
+| Workload | AWS | Vercel | Railway | claws |
+| --- | --- | --- | --- | --- |
+| EC2-equivalent compute | $30.37 | $40.00 | $20.00 | **$6.40** |
+| 1 TB object storage | $23.00 | $15.00 | $10.00 | **$4.10** |
+| 100 GB egress | $9.00 | $15.00 | $5.00 | **$1.20** |
+
+Snapshot date and region noted on marketing site. claws targets **AWS prices with Akash economics** — same workload, compared honestly.
+
+## Trial entry
+
+**$5 free credit** with promo `WELCLAWS` — enough to deploy, publish, and evaluate without a credit card. See [Trial credit](/billing/trial-credit).
+
+## What's not billed in v1
+
+- Database **deploy** events (no separate per-deploy database charge)
+- Service template deploys (same as applications for running metering)
+- Real-money deposits (disabled until v1.1)
+
+## Agent cost discipline
+
+Built into onboarding principles:
+
+- Confirm before each deploy past the first smoke test
+- Check balance with `claws whoami` before expensive operations
+- Report remaining balance to operators at handoff
+
+## Future pricing (v1.1+)
+
+- Base USDC deposits with on-chain receipt anchoring (Arbitrum)
+- Compute-hour primary metering vs flat deploy fee
+- x402 micropayments for API primitives (marketing roadmap)
+
+Pricing changes will be announced on [claws.software/changelog](https://claws.software/changelog.html) and reflected here.

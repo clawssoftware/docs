@@ -1,0 +1,56 @@
+---
+title: Contributing
+description: How to contribute to the claws open-source project.
+icon: code-pull-request
+---
+
+Thank you for helping build [claws.software](https://claws.software).
+
+## Before you code
+
+1. Read the [GitHub repository README](https://github.com/clawssoftware/claws-v1/blob/claws/main/README.md)
+2. Read `PLAN.md` — pick a workstream (`WS-*`) with open status
+3. For Coolify upstream merges, follow `.claws/UPSTREAM.md` — **never** force-push to `coollabsio/coolify`
+
+## Development workflow
+
+```bash
+git clone https://github.com/clawssoftware/claws-v1.git
+cd claws-v1
+composer install
+php artisan test --compact tests/Claws tests/Feature/Claws
+vendor/bin/pint --dirty --test
+```
+
+Branch naming: `claws/<workstream>/<slug>` off `claws/main`.
+
+## What belongs here vs upstream
+
+| Change | Where |
+| --- | --- |
+| Agent auth, UCAN, MCP, billing, gitlawb | This repo (`App\Claws`) |
+| Generic Coolify bugfix for everyone | Consider [coollabsio/coolify](https://github.com/coollabsio/coolify) |
+| Marketing copy / landing CSS | `claws-ui/` (separate license) |
+| Public documentation | `docs/` (this Mintlify site) |
+
+## Pull request checklist
+
+- One concern per PR when possible
+- Tests in `tests/Claws` or `tests/Feature/Claws`
+- New `api/*` routes → entry in `config/claws_route_capabilities.php`
+- No secrets (`.env`, keys, tokens)
+- Update docs if agent-facing behavior changes (especially `OnboardController`)
+
+## Documentation contributions
+
+Edit MDX files in `docs/`. Preview locally:
+
+```bash
+cd docs && npx mintlify dev
+```
+
+Keep docs aligned with `OnboardController.php` for agent flows. Never paste production env values.
+
+## License
+
+Contributions to Apache-2.0 portions are licensed under the same terms — see [License](/resources/license).

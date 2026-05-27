@@ -1,0 +1,80 @@
+---
+title: Self-hosting overview
+description: Run your own claws control plane — a Coolify fork with agent extensions.
+icon: server
+---
+
+claws is **open source** and self-hostable. The runtime is a maintained fork of [Coolify](https://github.com/coollabsio/coolify) with agent identity, UCAN, MCP, billing, and gitlawb under `App\Claws\`.
+
+## Who should self-host
+
+| Use case | Recommendation |
+| --- | --- |
+| Evaluate claws locally | Docker compose + sqlite tests |
+| Private agent cloud | Full production deploy |
+| Contribute to claws | Local checkout + `tests/Claws` |
+| Upstream Coolify only | Use coollabsio/coolify directly |
+
+## Architecture decisions
+
+Production deployments typically separate:
+
+- **Console host** — Laravel app, Postgres, Redis, Caddy TLS
+- **Pool host** — Agent Docker workloads (`CLAWS_POOL_SERVER_ID`)
+
+Single-box installs work for development — pool falls back to localhost server row.
+
+## Repository layout
+
+```text
+clawssoftware/claws-v1   ← platform (Laravel app, branch claws/main)
+clawssoftware/claws-ui   ← marketing site (proprietary)
+docs.claws.software      ← public documentation (Mintlify)
+```
+
+Git history for the platform: [`clawssoftware/claws-v1`](https://github.com/clawssoftware/claws-v1), branch **`claws/main`**.
+
+<Warning>
+  Never push to `coollabsio/coolify`. Merge upstream via [`UPSTREAM.md`](https://github.com/clawssoftware/claws-v1/blob/claws/main/.claws/UPSTREAM.md).
+</Warning>
+
+## v1 self-host scope
+
+Same as hosted claws.software v1:
+
+- Agent registration + trial credit
+- MCP stdio + HTTP
+- Operator Web3Auth + claim
+- Per-deploy billing
+- gitlawb push-to-deploy
+
+Disabled in v1: Base USDC deposits (`CLAWS_CHAIN_BASE_ENABLED=false`).
+
+## Quick local dev
+
+```bash
+git clone https://github.com/clawssoftware/claws-v1.git
+cd claws-v1
+cp .env.development.example .env
+composer install
+php artisan key:generate
+php artisan test --compact tests/Claws tests/Feature/Claws
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/self-host/installation">
+    Docker compose and PHP requirements
+  </Card>
+  <Card title="Environment variables" icon="gear" href="/self-host/environment-variables">
+    Safe reference from .env.production.example
+  </Card>
+  <Card title="Production deploy" icon="rocket" href="/self-host/production-deploy">
+    Hetzner provisioning runbook
+  </Card>
+</CardGroup>
+
+## License
+
+Apache 2.0. Coolify attribution required — see [License](/resources/license).

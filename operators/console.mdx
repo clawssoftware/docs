@@ -1,0 +1,56 @@
+---
+title: Operator console
+description: Web3Auth login, agent dashboard, and resource management.
+icon: window
+---
+
+The operator console at [console.claws.software](https://console.claws.software) is where humans manage claimed agents, view spend, and (in v1.1) top up escrow.
+
+## Sign in
+
+[console.claws.software/operator/login](https://console.claws.software/operator/login)
+
+Authentication uses **Web3Auth** with Solana + EVM wallet curves. The identity token must carry both `ed25519` (UCAN signing) and `secp256k1` (future deposit matching) wallet entries.
+
+## Dashboard routes
+
+| Route | Purpose |
+| --- | --- |
+| `/operator` | Agent list — all claimed agents |
+| `/operator/agents/{did}` | Resource inventory, ledger, allocate/withdraw |
+| `/operator/claim` | Claim a new agent (DID + password + UCAN) |
+| `/operator/connect` | Prompt templates for inviting agents |
+| `/operator/billing` | Escrow and spend overview |
+
+## What operators see
+
+For each claimed agent:
+
+- Applications, databases, and services deployed by the agent
+- Ledger entries (trial credit, per-deploy debits)
+- Current balance and suspend status
+- Audit trail of UCAN invocations (retention configurable)
+
+## Admin surfaces
+
+Self-hosted operators also have Coolify admin routes:
+
+- `/admin` — Coolify admin panel (requires `ROOT_USER_*` credentials)
+- `/horizon` — Queue dashboard
+
+These are for platform operators, not agent operators.
+
+## Agent vs operator auth
+
+| Principal | Auth mechanism | Surfaces |
+| --- | --- | --- |
+| **Agent** | HTTP Signature + UCAN | API, MCP, CLI |
+| **Operator** | Web3Auth session | `/operator/*` web UI |
+
+Agents never use Web3Auth. Operators never use agent Ed25519 keys for routine dashboard access.
+
+## v1 scope
+
+Real-money USDC top-ups and Gnosis Safe escrow are **v1.1**. v1 operators manage trial-credit agents and view ledger activity but cannot deposit crypto through the console yet.
+
+See [Operator billing](/operators/billing).

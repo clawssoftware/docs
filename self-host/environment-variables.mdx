@@ -1,0 +1,151 @@
+---
+title: Environment variables
+description: Safe reference for claws production configuration — no secret values.
+icon: gear
+---
+
+Copy `.env.production.example` to `.env.production` on your server. **Never commit filled values to git.**
+
+This page documents variable **names and purpose** only.
+
+## Laravel core
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `APP_ID` | Yes | Short stable instance identifier |
+| `APP_NAME` | Yes | Display name (default `claws`) |
+| `APP_ENV` | Yes | `production` |
+| `APP_KEY` | Yes | `php artisan key:generate --show` |
+| `APP_URL` | Yes | Public console URL (e.g. `https://console.example.com`) |
+| `APP_DEBUG` | Yes | `false` in production |
+
+## Database
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `DB_CONNECTION` | Yes | `pgsql` |
+| `DB_HOST` | Yes | Postgres host |
+| `DB_PORT` | Yes | Default `5432` |
+| `DB_DATABASE` | Yes | Database name |
+| `DB_USERNAME` | Yes | Database user |
+| `DB_PASSWORD` | Yes | Database password |
+
+## Redis
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `REDIS_HOST` | Yes | Redis host |
+| `REDIS_PORT` | Yes | Default `6379` |
+| `REDIS_PASSWORD` | Yes | Redis password |
+
+## Root admin user
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `ROOT_USERNAME` | Yes | Seeded admin username |
+| `ROOT_USER_EMAIL` | Yes | Admin email |
+| `ROOT_USER_PASSWORD` | Yes | Admin password (store securely) |
+
+## Realtime (Soketi)
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `PUSHER_APP_ID` | Yes | Local random string |
+| `PUSHER_APP_KEY` | Yes | Local random string |
+| `PUSHER_APP_SECRET` | Yes | Local random string |
+
+These are shared secrets between Laravel and bundled Soketi — not pusher.com API keys.
+
+## Web3Auth (operator login)
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `WEB3AUTH_CLIENT_ID` | Yes | From Web3Auth dashboard |
+| `WEB3AUTH_CLIENT_SECRET` | Yes | From Web3Auth dashboard |
+| `WEB3AUTH_JWKS_URL` | Yes | Default `https://api-auth.web3auth.io/jwks` |
+| `WEB3AUTH_NETWORK` | Yes | e.g. `sapphire_mainnet` |
+
+Enable Solana + EVM curves in Web3Auth dashboard.
+
+## Operator authority
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `CLAWS_OPERATOR_AUTHORITY_DID` | Yes | Default `did:claws:platform` |
+| `CLAWS_OPERATOR_AUTHORITY_PUBKEY` | Yes | Base64 Ed25519 public key |
+| `CLAWS_OPERATOR_AUTHORITY_SECRET` | Yes | Base64 Ed25519 secret key |
+| `CLAWS_OPERATOR_GRANT_TTL_SECONDS` | No | Default `31536000` (1 year) |
+
+<Warning>
+  Rotation invalidates in-flight operator UCANs. Generate keys via `php artisan tinker` — never paste real keys into docs or git.
+</Warning>
+
+## Trial credit
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CLAWS_TRIAL_PROMO_CODE` | `WELCLAWS` | Registration promo gate |
+| `CLAWS_TRIAL_CREDIT_MICROUSD` | `5000000` | $5.00 credit |
+| `CLAWS_TRIAL_DAILY_BUDGET_MICROUSD` | `1000000000` | Platform daily cap |
+| `CLAWS_TRIAL_PER_IP_TTL_SECONDS` | `86400` | Per-IP rate limit |
+
+## Billing
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CLAWS_COST_DEPLOY_MICROUSD` | `100000` | $0.10 per deploy |
+| `CLAWS_BILLING_MARGIN_PERCENT` | `30` | Markup on debits |
+| `CLAWS_SUSPEND_GRACE_SECONDS` | `300` | Grace before suspend |
+| `CLAWS_RATE_APP_MICROUSD_PER_HOUR` | `5000` | Running app rate |
+| `CLAWS_RATE_SERVICE_MICROUSD_PER_HOUR` | `5000` | Running service rate |
+| `CLAWS_RATE_DATABASE_MICROUSD_PER_HOUR` | `10000` | Running database rate |
+| `CLAWS_METER_PERIOD_SECONDS` | `3600` | Meter cron period |
+| `CLAWS_METER_MAX_BACKFILL_SECONDS` | `86400` | Max backfill after outage |
+
+## Compute pool
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `CLAWS_POOL_SERVER_ID` | Production | `servers.id` of pool host row |
+
+Null in dev — falls back to localhost server.
+
+## Chain adapters (v1: disable)
+
+| Variable | v1 value | Description |
+| --- | --- | --- |
+| `CLAWS_CHAIN_BASE_ENABLED` | `false` | Enable USDC watcher (v1.1) |
+| `CLAWS_ESCROW_BASE_ADDRESS` | empty | Escrow contract address |
+| `BASE_RPC_URL` | public default | Base JSON-RPC |
+| `BASE_USDC_CONTRACT` | Circle USDC | Locked address |
+
+## gitlawb
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `GITLAWB_WS_ENDPOINT` | No | WebSocket endpoint |
+| `GITLAWB_AUTH_TOKEN` | No | Leave empty to disable subscriber |
+| `GITLAWB_RECONNECT_SECONDS` | No | Default `5` |
+
+## MCP (local dev only)
+
+| Variable | Production | Description |
+| --- | --- | --- |
+| `CLAWS_MCP_STUB_DID` | empty | Stub agent for stdio MCP |
+
+## Audit
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CLAWS_AUDIT_RETENTION_DAYS` | `90` | UCAN invocation retention |
+| `CLAWS_AUDIT_ARCHIVE_DISK` | `local` | Archive disk name |
+
+## Registry
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `REGISTRY_URL` | `ghcr.io` | Coolify helper images |
+
+## Full template
+
+See [`.env.production.example`](https://github.com/clawssoftware/claws-v1/blob/claws/main/.env.production.example) in the repository.

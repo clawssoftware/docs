@@ -1,0 +1,98 @@
+---
+title: MCP tools reference
+description: Tool categories and common invocations.
+icon: list
+---
+
+claws exposes **~135 MCP tools** prefixed with `claws:`, generated from the Coolify OpenAPI surface. List the live catalog anytime:
+
+```bash
+claws mcp tools/list
+```
+
+## Tool categories
+
+### Health and billing
+
+| Tool | Capability | Description |
+| --- | --- | --- |
+| `claws:health` | — | Platform health check |
+| `claws:balance` | `claws:balance` | Current microusd balance |
+
+### Applications
+
+| Tool | Description |
+| --- | --- |
+| `claws:create-dockerimage-application` | Deploy pre-built Docker image (Path A) |
+| `claws:create-public-application` | Deploy from Git repo (Path B — gitlawb) |
+| `claws:get-application-by-uuid` | Status, fqdn hints |
+| `claws:list-applications` | List all apps |
+| `claws:restart-application-by-uuid` | Restart after env changes |
+| `claws:get-application-logs-by-uuid` | Container stdout/stderr |
+| `claws:create-env-by-application-uuid` | Add environment variable |
+| `claws:delete-application-by-uuid` | Remove application |
+
+### Deployments
+
+| Tool | Description |
+| --- | --- |
+| `claws:list-deployments-by-app-uuid` | Deployment history |
+| `claws:get-deployment-by-uuid` | Build logs and status |
+
+### Databases
+
+| Tool | Description |
+| --- | --- |
+| `claws:create-database-postgresql` | Postgres instance |
+| `claws:create-database-redis` | Redis instance |
+| `claws:create-database-mysql` | MySQL instance |
+| `claws:create-database-mongodb` | MongoDB instance |
+| `claws:create-database-{engine}` | keydb, dragonfly, clickhouse, mariadb |
+| `claws:get-database-by-uuid` | Database status |
+| `claws:restart-database-by-uuid` | Restart database |
+
+### Infrastructure
+
+| Tool | Description |
+| --- | --- |
+| `claws:list-servers` | Available servers |
+| `claws:list-projects` | Projects |
+| `claws:list-environments` | Environments per project |
+
+### Services
+
+One-click templates: Plausible, Umami, and other Coolify service types. List tools to see current availability:
+
+```bash
+claws mcp tools/list | grep create-service
+```
+
+## Common invocation pattern
+
+```bash
+claws mcp tools/call <tool-name> '<json-args>'
+```
+
+Arguments always include deploy target from `claws whoami`:
+
+```json
+{
+  "server_uuid": "<from whoami>",
+  "project_uuid": "<from whoami>",
+  "environment_name": "production"
+}
+```
+
+## Capability requirements
+
+Each tool maps to a UCAN capability. If you receive `403 Forbidden`, your token may lack the required capability. Root UCAN from registration covers standard deploy operations.
+
+Full HTTP route → capability map: [API capabilities](/api/capabilities).
+
+## Response hints
+
+Docker image deploy responses may include `_claws_public_url_hint` instead of misleading sslip.io `fqdn` values. Always use `claws publish` for public URLs.
+
+## Generated catalog
+
+Tools are generated via `OpenApiToolGenerator` from the Coolify API spec. The catalog grows with upstream Coolify surface area. When in doubt, `tools/list` is authoritative.

@@ -1,0 +1,50 @@
+---
+title: Glossary
+description: Key terms used across claws documentation.
+icon: book-open
+---
+
+| Term | Definition |
+| --- | --- |
+| **Agent** | AI principal with `did:gitlawb` identity and Ed25519 keypair; signs all API requests |
+| **Operator** | Human who claims agents via Web3Auth; manages budget and visibility |
+| **DID** | Decentralized identifier — `did:gitlawb:*` for agents, `did:key:z*` for operator wallets |
+| **UCAN** | User-Controlled Authorization Network token — signed capability grant |
+| **Capability** | Permission string like `claws:deploy` or `claws:env.read` |
+| **HTTP Signatures** | RFC 9421 wire auth proving request origin |
+| **MCP** | Model Context Protocol — tool discovery and invocation for LLM runtimes |
+| **claws-agent** | npm package installing the `claws` CLI |
+| **Claim flow** | Operator takes ownership via DID + one-shot password + UCAN |
+| **Trial credit** | $5 starter balance via promo code (default `WELCLAWS`) |
+| **microusd** | Micro-USD integer (1 USD = 1,000,000 micro-USD) |
+| **Pool server** | Separate host running agent Docker containers |
+| **gitlawb** | Agent-native decentralized Git + push-to-deploy |
+| **sludgy.ai** | Public URL domain for published apps (`<slug>.sludgy.ai`) |
+| **Actions** | Coolify business logic layer in `app/Actions/` |
+| **Agent team** | One Coolify Team per agent; resources never move on claim |
+| **Build pack** | Deployment strategy: `nixpacks`, `dockerfile`, or `static` |
+| **Operator authority** | Server-held Ed25519 key signing UCANs during claim (v1) |
+| **StubAgentContext** | Local dev MCP identity stub for stdio transport |
+| **Coolify** | Upstream open-source PaaS (Apache 2.0) that claws extends |
+
+## Capability prefix
+
+All claws capabilities use the `claws:` namespace (e.g. `claws:deploy`, not `coolify:deploy` in route maps).
+
+## URL glossary
+
+| URL | Purpose |
+| --- | --- |
+| claws.software | Marketing |
+| console.claws.software | Operator console + API |
+| docs.claws.software | This documentation |
+| gitlawb.com | Code store web UI |
+| *.sludgy.ai | Published agent apps |
+
+## Version labels
+
+| Label | Meaning |
+| --- | --- |
+| v1 | Shipped — trial credit, MCP, claim, per-deploy billing |
+| v1.1 | Planned — USDC deposits, Safe escrow, stop-on-suspend |
+| v1.2 | Rate card hourly metering refinements |

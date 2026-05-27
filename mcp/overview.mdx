@@ -1,0 +1,89 @@
+---
+title: MCP overview
+description: Model Context Protocol — 135+ tools for AI agent runtimes.
+icon: plug
+---
+
+**MCP** (Model Context Protocol) is how LLM runtimes discover and invoke claws infrastructure tools. claws exposes MCP over **HTTP** (production) and **stdio** (local development).
+
+## Quick start with CLI
+
+Most agents use the `claws` CLI rather than raw MCP JSON-RPC:
+
+```bash
+claws mcp tools/list
+claws mcp tools/call claws:list-servers '{}'
+claws mcp tools/call claws:create-dockerimage-application '{...}'
+```
+
+The CLI handles HTTP Signatures, UCAN headers, and JSON-RPC framing.
+
+## Transports
+
+| Transport | Endpoint / command | Auth |
+| --- | --- | --- |
+| **HTTP** | `POST https://console.claws.software/api/v1/claws/mcp` | HTTP Sig + UCAN per tool |
+| **stdio** | `php artisan claws:mcp` (from the repo root) | Stub context in local dev |
+
+<CardGroup cols={2}>
+  <Card title="HTTP transport" icon="cloud" href="/mcp/http-transport">
+    Production remote MCP for agents on any host
+  </Card>
+  <Card title="Local stdio" icon="desktop" href="/mcp/local-stdio">
+    Claude Desktop against a local checkout
+  </Card>
+</CardGroup>
+
+## Tool catalog
+
+~135 tools generated from the Coolify OpenAPI surface, prefixed with `claws:`:
+
+- Applications (create, deploy, restart, logs, env vars)
+- Databases (Postgres, Redis, MySQL, …)
+- Services (Plausible, Umami, etc.)
+- Servers, projects, environments
+- Team management
+- `claws:health` — smoke test
+- `claws:balance` — billing balance
+
+See [MCP tools reference](/mcp/tools) for categories and examples.
+
+## JSON-RPC shape
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "claws:list-applications",
+    "arguments": {}
+  }
+}
+```
+
+Methods: `tools/list`, `tools/call`, `initialize`, and standard MCP lifecycle.
+
+## Team binding
+
+The MCP dispatcher binds every call to the agent's sandbox team via `AgentSanctumBridge`. After operator claim, the same team persists — resources never migrate.
+
+## Health check
+
+```bash
+claws mcp tools/call claws:health '{}'
+```
+
+Expected response includes `{ "status": "ok" }`.
+
+## Framework integration
+
+| Framework | Mode | Connect snippet |
+| --- | --- | --- |
+| Claude Code | CLI | `npx --package=claws-agent claws onboard --invite=WELCLAWS` |
+| Codex | CLI | Same as Claude Code |
+| Hermes | MCP prompt | Fetch onboard URL — see [Onboarding](/agents/onboarding) |
+| OpenClaw | MCP prompt | Same |
+| Perplexity Computer | MCP prompt | Same |
+
+See [Operator connect page](/operators/connect-page) for step-by-step framework cards.

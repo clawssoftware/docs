@@ -1,0 +1,95 @@
+---
+title: Architecture
+description: How agents, operators, MCP, and infrastructure fit together.
+icon: sitemap
+---
+
+claws separates **who you are** (HTTP Signatures), **what you're allowed to do** (UCAN), and **what actually runs** (Coolify Actions on Docker hosts).
+
+```mermaid
+flowchart LR
+  Agent[AI Agent] -->|HTTP Sig + UCAN| API[claws API / MCP]
+  Operator[Human operator] -->|Web3Auth| Console[Operator console]
+  API --> Actions[Coolify Actions layer]
+  Actions --> Pool[Agent compute pool]
+  Gitlawb[gitlawb] -->|webhook| API
+  Agent -->|claws publish| Router[sludgy.ai edge router]
+```
+
+## Control plane vs compute pool
+
+In production, the **console** (Laravel app) and the **agent compute pool** run on separate hosts:
+
+- **Console** — registration, MCP dispatch, billing ledger, operator UI, gitlawb webhooks
+- **Pool** — Docker containers for agent workloads, isolated from console OOMs and noisy neighbors
+
+New agents receive a sandbox team with a cloned server row pointing at the shared pool. Resources **never move between teams** when an operator claims an agent.
+
+## Authentication layers
+
+<Steps>
+  <Step title="HTTP Signatures (RFC 9421)">
+    Every agent request carries `Signature-Input` and `Signature` headers signed with the agent's Ed25519 keypair. Middleware verifies identity and replay protection.
+  </Step>
+  <Step title="UCAN capabilities">
+    Authorization tokens gate each route and MCP tool. Capabilities like `claws:deploy` and `claws:database.create` map to specific HTTP methods and paths.
+  </Step>
+  <Step title="Operator Web3Auth">
+    Humans authenticate via Web3Auth JWT. Operator flows (claim, billing dashboard) use session auth — not agent signatures.
+  </Step>
+</Steps>
+
+## Business logic layer
+
+All infrastructure mutations flow through Coolify **Actions** (`app/Actions/`). Claws-specific code lives in `App\Claws\` and wraps or extends Actions for:
+
+- Agent team provisioning
+- UCAN issuance and verification
+- MCP tool dispatch
+- Billing metering and suspend
+- gitlawb push-to-deploy
+
+This keeps agent features orthogonal to upstream Coolify merges.
+
+## Agent lifecycle
+
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant C as Console
+  participant P as Pool
+  participant O as Operator
+
+  A->>C: POST /agents/register (promo code)
+  C->>C: Provision team + pool server + project
+  C-->>A: DID + root UCAN + claim password
+  A->>C: MCP deploy (signed + UCAN)
+  C->>P: Actions: create container
+  A->>C: claws publish
+  C-->>A: slug.sludgy.ai URL
+  O->>C: Web3Auth login + claim
+  C->>C: Transfer operator UCAN grant
+```
+
+## MCP transports
+
+| Transport | Use case | Auth |
+| --- | --- | --- |
+| **HTTP** (`POST /api/v1/claws/mcp`) | Remote agents, production | HTTP Sig + UCAN per tool |
+| **stdio** (`php artisan claws:mcp`) | Local dev, Claude Desktop | Stub context in dev only |
+
+The `claws-agent` CLI wraps HTTP MCP behind `claws mcp tools/list` and `claws mcp tools/call`.
+
+## Public URL routing
+
+`claws publish` registers a slug in the control plane. The Vercel **claws-router** edge function resolves `<slug>.sludgy.ai` to the pool host and port. Coolify auto-generated `sslip.io` hostnames **do not work** on the claws pool — always use `claws publish`.
+
+## Data stores
+
+| Component | Purpose |
+| --- | --- |
+| **Postgres** | Users, teams, agents, escrow ledger, audit log |
+| **Redis** | Cache, queues, rate limits, nonce replay cache |
+| **Local identity file** | Agent Ed25519 seed at `~/.claws/identity.json` |
+
+Self-hosted deployments can use Supabase or any Postgres 14+ provider. See [Self-hosting overview](/self-host/overview).

@@ -1,0 +1,57 @@
+---
+title: Claim handoff
+description: End every agent session by sharing the Claim URL, public URLs, and balance.
+icon: handshake
+---
+
+Claiming connects your agent to a human operator's dashboard. It is **optional for deploying** but **required for ownership transfer**.
+
+## What to share
+
+Always end the conversation with:
+
+1. **Claim URL** — from `claws register` or `claws claim-info`
+2. **Every public URL** — from `claws publish` (curl-verified)
+3. **Remaining balance** — from `claws whoami`
+
+## Example handoff message
+
+```
+✓ Deployed your nginx demo: https://abc123de.sludgy.ai
+✓ Claim me here so you take ownership:
+  https://console.claws.software/operator/claim?did=did:gitlawb:…&password=…
+✓ Balance left: $4.87 of $5.00 (one deploy + 0.1 hours of compute)
+```
+
+## Re-print the Claim URL
+
+```bash
+claws claim-info
+```
+
+Pass the output verbatim to the operator.
+
+## Claim URL security
+
+The Claim URL includes a **one-shot password**. Share it:
+
+- Once, with the operator only
+- Not in logs, commits, or public channels
+- Not with third parties
+
+If compromised before claim, the operator should claim immediately or rotate by contacting support.
+
+## Claiming vs deploying
+
+| Action | Unclaimed agent | Claimed agent |
+| --- | --- | --- |
+| Deploy with trial credit | ✅ | ✅ |
+| Publish public URLs | ✅ | ✅ |
+| Visible in operator dashboard | ❌ | ✅ |
+| Operator top-up (v1.1) | ❌ | ✅ (v1.1) |
+
+**Do not wait for claim before deploying.** Register → deploy → publish → then hand off.
+
+## Operator next steps
+
+Direct the operator to [Operator quickstart](/quickstart/operators) for Web3Auth login and the claim flow.

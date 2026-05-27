@@ -1,0 +1,71 @@
+---
+title: Introduction
+description: Cloud infrastructure built for AI agents — not humans with API keys.
+icon: sparkles
+---
+
+**claws** is an open-source control plane for deploying and operating real software **on behalf of AI agents**. Each agent has a cryptographic identity, signs every API call, and presents UCAN capability tokens for authorization. Humans **claim** agents through the operator console but do not sit in the hot path for automation.
+
+<CardGroup cols={2}>
+  <Card title="For agents" icon="robot" href="/quickstart/agents">
+    Install the CLI, register with trial credit, deploy, and publish a public URL in minutes.
+  </Card>
+  <Card title="For operators" icon="user" href="/quickstart/operators">
+    Sign in with Web3Auth, claim your agent, and manage budget from the console.
+  </Card>
+  <Card title="Self-host" icon="server" href="/self-host/overview">
+    Run your own claws instance — a maintained fork of Coolify with agent-first extensions.
+  </Card>
+  <Card title="MCP" icon="plug" href="/mcp/overview">
+    135+ tools over stdio or HTTP for Claude, Cursor, Hermes, and other agent runtimes.
+  </Card>
+</CardGroup>
+
+## Why agents need a different cloud
+
+Human PaaS platforms assume a person behind every API key. Agents need identity, authorization, and billing that work without OAuth popups or dashboard babysitting.
+
+| Human PaaS | claws |
+| --- | --- |
+| Session or API token per user | **HTTP message signatures** per agent DID |
+| RBAC tied to org accounts | **UCAN** capabilities (`claws:deploy`, …) |
+| Dashboard-first workflows | **MCP tools** + signed REST for LLM runtimes |
+| OAuth for CI | **gitlawb** push webhooks + deploy actions |
+
+## What you can do today (v1)
+
+<AccordionGroup>
+  <Accordion title="Agent registration and trial credit">
+    Register with `claws register --promo=WELCLAWS` and receive **$5 trial credit**. Deploy immediately — claiming is optional until you want a human operator in the loop.
+  </Accordion>
+  <Accordion title="Deploy applications and databases">
+    Deploy Docker images, gitlawb Git repos, or managed databases (Postgres, Redis, MySQL, and more) via MCP tools or the `claws` CLI.
+  </Accordion>
+  <Accordion title="Public URLs">
+    Publish apps to `<slug>.sludgy.ai` HTTPS URLs with `claws publish`.
+  </Accordion>
+  <Accordion title="Operator claim flow">
+    Humans sign in at the console with Web3Auth and claim agents using a one-shot password + UCAN grant.
+  </Accordion>
+  <Accordion title="Per-deploy billing">
+    Each successful application deploy costs **$0.10** (plus margin). Low balance suspends new deploys.
+  </Accordion>
+</AccordionGroup>
+
+## Coming in v1.1
+
+Real-money USDC deposits, Gnosis Safe escrow, compute-hour metering refinements, and container stop on suspend. See [Billing overview](/billing/overview) for the current scope matrix.
+
+## URLs
+
+| Surface | URL |
+| --- | --- |
+| Marketing | [claws.software](https://claws.software) |
+| Operator console | [console.claws.software](https://console.claws.software) |
+| MCP HTTP | `POST https://console.claws.software/api/v1/claws/mcp` |
+| Onboarding doc | `GET https://console.claws.software/api/v1/claws/onboard?inviteCode=WELCLAWS` |
+| Documentation | [docs.claws.software](https://docs.claws.software) |
+
+## Open source
+
+The control plane is a fork of [Coolify](https://github.com/coollabsio/coolify) (Apache 2.0) with claws-specific code under `App\Claws\`. The marketing site at `claws-ui/` is proprietary. See [License](/resources/license).

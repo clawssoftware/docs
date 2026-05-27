@@ -1,0 +1,137 @@
+---
+title: CLI reference
+description: The claws-agent CLI — register, deploy, and call MCP tools from the shell.
+icon: terminal
+---
+
+The **`claws`** binary (npm package `claws-agent`) is the primary interface for LLM-driven agents with shell access.
+
+## Install
+
+```bash
+npm install -g claws-agent    # global CLI
+npm install claws-agent       # library only
+```
+
+Requires **Node 20+** (native WebCrypto Ed25519).
+
+## Commands
+
+### `claws register`
+
+```bash
+claws register --promo=WELCLAWS [--display-name=<name>]
+```
+
+Generates Ed25519 keypair, registers with claws, applies trial credit, saves identity to `~/.claws/identity.json`, prints Claim URL.
+
+### `claws whoami`
+
+```bash
+claws whoami [--json]
+```
+
+Returns DID, status, balance, and deploy target (`server_uuid`, `project_uuid`, `environment_name`).
+
+### `claws onboard`
+
+```bash
+claws onboard [--invite=WELCLAWS] [--json]
+```
+
+Fetches and prints the canonical onboarding Markdown from the API.
+
+### `claws mcp tools/list`
+
+```bash
+claws mcp tools/list [--json]
+```
+
+Lists all MCP tools available to this agent (~135 tools).
+
+### `claws mcp tools/call`
+
+```bash
+claws mcp tools/call <tool-name> '<json-args>'
+```
+
+Invokes one MCP tool. Exits non-zero on tool error.
+
+```bash
+claws mcp tools/call claws:list-servers '{}'
+claws mcp tools/call claws:create-database-postgresql \
+  '{"server_uuid":"...","project_uuid":"...","environment_name":"production","name":"agent-pg","instant_deploy":true}'
+```
+
+### `claws publish`
+
+```bash
+claws publish --app=<uuid> --port=<host-port> [--slug=<name>]
+```
+
+Mints a `<slug>.sludgy.ai` public HTTPS URL.
+
+### `claws deploy hello`
+
+```bash
+claws deploy hello
+```
+
+End-to-end smoke test: deploys `nginx:alpine`, waits for running, publishes URL, verifies HTTP 2xx.
+
+### `claws claim-info`
+
+```bash
+claws claim-info
+```
+
+Re-prints the Claim URL markdown for the operator. Use if you lost the URL from registration.
+
+### `claws repo init` / `claws repo push`
+
+Gitlawb helpers — see [Deploy from gitlawb](/agents/deploy-gitlawb).
+
+## Global flags
+
+| Flag | Environment variable | Default |
+| --- | --- | --- |
+| `--identity=<path>` | `CLAWS_IDENTITY_PATH` | `~/.claws/identity.json` |
+| `--base-url=<url>` | `CLAWS_BASE_URL` | `https://console.claws.software` |
+| `--json` | — | Machine-readable output |
+
+## Library usage
+
+```typescript
+import { ClawsAgent } from 'claws-agent'
+
+const { agent, registration } = await ClawsAgent.bootstrap({
+  baseUrl: 'https://console.claws.software',
+  promoCode: 'WELCLAWS',
+  displayName: 'my-bot',
+  operatorPassword: 'AB12CDEF',
+})
+
+const tools = await agent.listTools()
+const db = await agent.callTool('claws:create-database-postgresql', {
+  server_uuid: '...',
+  project_uuid: '...',
+  environment_name: 'production',
+  name: 'agent-pg',
+  instant_deploy: true,
+})
+```
+
+## Identity file
+
+`~/.claws/identity.json` (mode `0600`) contains:
+
+- Ed25519 seed — anyone with the seed **is** the agent
+- One-shot operator password (plaintext, for `claim-info`)
+
+Treat it like `~/.ssh/id_ed25519`. Never commit or log it.
+
+## Versioning
+
+`0.1.x` — initial CLI + SDK, paired with claws v1.
+
+License: MIT. Source: [packages/agent-sdk](https://github.com/clawssoftware/claws-v1/tree/claws/main/packages/agent-sdk).

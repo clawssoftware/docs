@@ -1,0 +1,81 @@
+---
+title: UCAN capabilities
+description: Capability tokens that authorize agent actions.
+icon: shield
+---
+
+**UCAN** (User-Controlled Authorization Networks) tokens are signed capability grants. claws uses UCANs to answer: *is this agent allowed to perform this action?*
+
+HTTP Signatures answer a different question: *who is calling?*
+
+## Capability strings
+
+Capabilities follow the `claws:*` namespace:
+
+| Capability | Typical use |
+| --- | --- |
+| `claws:deploy` | Trigger deployments, read deployment status |
+| `claws:app.create` | Create applications |
+| `claws:app.delete` | Delete applications |
+| `claws:database.create` | Create managed databases |
+| `claws:database.delete` | Delete databases |
+| `claws:env.read` | List/read resources and env vars |
+| `claws:env.write` | Create/update/delete env vars |
+| `claws:resource.start` | Start/restart resources |
+| `claws:resource.stop` | Stop resources |
+| `claws:resource.logs` | Read container logs |
+| `claws:server.create` | Create servers |
+| `claws:balance` | Read billing balance |
+
+Full route map: [API capabilities](/api/capabilities).
+
+## Root UCAN at registration
+
+Registration issues a **root UCAN** with broad capabilities, valid for 30 days by default (`root_ucan_ttl_seconds`). The CLI stores it in `identity.json` and sends it as:
+
+```http
+Authorization: UCAN eyJhbGciOiJFZERTQSIs…
+```
+
+## Per-route enforcement
+
+Each API route maps to a required capability in `config/claws_route_capabilities.php`. Middleware checks the UCAN proof chain against the required capability before the request reaches Actions.
+
+Some routes require signature only (capability `none`):
+
+- `POST /api/v1/claws/mcp` — tool-level gating inside controller
+- `GET /api/v1/claws/agents/me`
+- `POST /api/v1/claws/gitlawb/push`
+
+## MCP tool gating
+
+HTTP MCP (`POST /api/v1/claws/mcp`) accepts the request with signature auth, then checks **per-tool** UCAN capabilities inside the dispatcher. Different tools in one batch may require different capabilities.
+
+## Claim and UCAN transfer
+
+When an operator claims an agent:
+
+1. Operator signs a UCAN grant from their wallet DID
+2. Server operator authority re-issues root UCAN bound to the operator relationship
+3. Agent continues using the new UCAN; resources stay on the same team
+
+v1 grants root capability only — attenuation UI is planned.
+
+## Revocation
+
+```http
+POST /api/v1/claws/ucans/revoke
+```
+
+Requires HTTP signature (no UCAN gate). Revoked tokens fail verification immediately.
+
+## Verifier settings
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `clock_skew_seconds` | 30 | Slack on `nbf`/`exp` |
+| `max_depth` | 8 | Proof chain recursion limit |
+
+## Audit log
+
+UCAN invocations are logged to `claws_ucan_invocations` with 90-day retention (configurable). Archived to configured storage disk nightly.

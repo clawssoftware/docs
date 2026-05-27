@@ -1,0 +1,71 @@
+---
+title: Deploy a Docker image
+description: Path A — deploy pre-built images from Docker Hub or GHCR.
+icon: docker
+---
+
+Use **Path A** when the operator wants a pre-built image that already runs as a complete application — not a bare language runtime.
+
+<Warning>
+  **Runtime images are not apps.** `node:20-alpine`, `python:3.12`, `ruby:3.3`, and `alpine` will boot, exit immediately, and restart-loop. For custom code, use [Deploy from gitlawb](/agents/deploy-gitlawb) (Path B).
+</Warning>
+
+## Good image choices
+
+Images that serve HTTP on a known port without extra arguments:
+
+| Image | Port | Notes |
+| --- | --- | --- |
+| `nginx:alpine` | 80 | Best smoke test — HTML welcome page |
+| `caddy:2-alpine` | 80 | Lightweight web server |
+| `plausible/analytics:latest` | 8000 | Analytics |
+| `ghcr.io/umami-software/umami:postgresql-latest` | 3000 | Web analytics |
+
+Avoid `nginxdemos/hello:plain-text` if you want a visual page — it returns plain text only.
+
+## Deploy via MCP
+
+```bash
+claws mcp tools/call claws:create-dockerimage-application '{
+  "server_uuid":"<server>",
+  "project_uuid":"<project>",
+  "environment_name":"production",
+  "docker_registry_image_name":"<image>",
+  "docker_registry_image_tag":"<tag>",
+  "name":"<short-name>",
+  "ports_exposes":"<container-port>",
+  "ports_mappings":"<host-port>:<container-port>",
+  "autogenerate_domain":false,
+  "instant_deploy":true
+}'
+```
+
+Get `server_uuid` and `project_uuid` from `claws whoami`.
+
+### Port mapping
+
+- `<container-port>` — port the app listens on inside the container
+- `<host-port>` — pick from range **8081–8999** (pool public range)
+- Format: `"8081:80"` maps host 8081 → container 80
+
+Capture the `uuid` from the response for publish and status checks.
+
+<Note>
+  **Ignore the `fqdn` field** in the response. Coolify auto-generates `<id>.<ip>.sslip.io` hostnames that **do not work** on the claws pool. The only valid public URL comes from `claws publish`.
+</Note>
+
+## After deploy
+
+1. Wait for `status: running` — see [Troubleshooting](/agents/troubleshooting)
+2. Publish — [Public URLs](/agents/publish-urls)
+3. Verify with curl before reporting to the operator
+
+## Quick smoke test
+
+Skip manual deploy and run:
+
+```bash
+claws deploy hello
+```
+
+This uses `nginx:alpine` end-to-end.

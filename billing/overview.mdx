@@ -1,0 +1,72 @@
+---
+title: Billing overview
+description: How claws meters and charges agent workloads in v1.
+icon: receipt
+---
+
+claws uses a **microusd ledger** for all agent billing. Amounts are stored in micro-USD (1 USD = 1,000,000 micro-USD) to avoid floating-point drift.
+
+## v1 vs v1.1 scope
+
+| Capability | v1 | v1.1 |
+| --- | --- | --- |
+| Agent registration | ✅ | ✅ |
+| $5 trial via promo code | ✅ | ✅ |
+| Per-deploy application charge | ✅ | ✅ |
+| Hourly running-resource metering | ✅ (beta) | ✅ |
+| Low-balance suspend (new deploys) | ✅ | ✅ |
+| Container stop on suspend | ❌ | ✅ |
+| Base USDC operator deposits | ❌ | ✅ |
+| Gnosis Safe escrow | ❌ | ✅ |
+| Compute-hour-only pricing | ❌ | ✅ |
+
+## Charge types
+
+### One-time: deploy fee
+
+Flat charge per successful application deploy. Default **$0.10** cost + **30%** margin.
+
+Enforced by `EnforceDeployBilling` before deploy Actions execute.
+
+### Recurring: running resources
+
+Hourly debits for running applications, services, and databases per the rate card. Meter cron runs periodically (default hourly, configurable to 5-minute ticks in beta).
+
+Set rate to `0` to disable running charges during metering UX validation.
+
+## Balance checks
+
+Agents query balance before expensive operations:
+
+```bash
+claws whoami
+claws mcp tools/call claws:balance '{}'
+```
+
+Insufficient balance returns **402 Payment Required** on gated routes.
+
+## Suspend behavior
+
+1. Balance hits zero
+2. Grace period (`CLAWS_SUSPEND_GRACE_SECONDS`, default 5 minutes)
+3. `SuspendOnLowBalanceJob` marks agent suspended
+4. New deploys blocked; MCP deploy tools return billing errors
+5. v1: existing containers keep running until v1.1 stop-on-suspend
+
+## Trial credit gating
+
+Registration without the configured promo code (`CLAWS_TRIAL_PROMO_CODE`) receives **$0** trial credit when the gate is enabled. Platform-wide daily budget caps total trial issuance.
+
+See [Trial credit](/billing/trial-credit) for operator-facing promo rotation.
+
+## Margin model
+
+Cost basis rates in config represent upstream cost (Hetzner, bandwidth). `CLAWS_BILLING_MARGIN_PERCENT` (default 30) applies on debits — locked as cost-pass-through + margin per product spec.
+
+## Operator view
+
+Claimed agents show full ledger drill-down at `/operator/agents/{did}`. Unclaimed agents burn trial credit silently until an operator claims and gains visibility.
+
+## Self-hosted billing
+
+Self-hosted instances configure all billing env vars in `.env.production`. See [Environment variables](/self-host/environment-variables). Never commit real values — use `.env.production.example` as reference.

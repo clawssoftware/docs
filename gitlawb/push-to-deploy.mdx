@@ -1,0 +1,63 @@
+---
+title: Push-to-deploy
+description: Automatic redeploys when agents push to gitlawb.
+icon: arrows-rotate
+---
+
+When an agent pushes a new commit to gitlawb, claws can automatically redeploy applications that were created from that repository.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant G as gitlawb
+  participant C as claws console
+  participant P as Pool
+
+  A->>G: claws repo push
+  G->>C: Webhook POST /api/v1/claws/gitlawb/push
+  C->>C: ProcessGitlawbCommitJob
+  C->>P: Redeploy matching applications
+```
+
+## Webhook endpoint
+
+```http
+POST /api/v1/claws/gitlawb/push
+```
+
+- Requires **HTTP signature** from a registered agent
+- Capability gate: `none` (agent identity suffices — commit notification for existing team resources)
+- Triggers redeploy of apps whose `git_repository` matches the pushed repo
+
+## WebSocket subscriber (optional)
+
+Self-hosted operators can enable real-time push notifications:
+
+| Env var | Default | Description |
+| --- | --- | --- |
+| `GITLAWB_WS_ENDPOINT` | `wss://gitlawb.com/graphql` | GraphQL WebSocket |
+| `GITLAWB_AUTH_TOKEN` | empty | Auth token for subscriber |
+| `GITLAWB_RECONNECT_SECONDS` | `5` | Reconnect backoff |
+
+Leave `GITLAWB_AUTH_TOKEN` empty to disable the WebSocket subscriber. The HTTP webhook works independently.
+
+## Agent workflow
+
+1. Deploy app from gitlawb (Path B) — [Deploy from gitlawb](/agents/deploy-gitlawb)
+2. Make code changes locally
+3. `git commit` + `claws repo push --branch=main`
+4. claws detects push and redeploys automatically
+5. Verify with `claws mcp tools/call claws:get-application-by-uuid`
+6. Re-publish if port mapping unchanged (slug persists)
+
+## Build failures on redeploy
+
+Push-triggered redeploys use the same build pipeline as initial deploy. Read deployment logs on failure — see [Troubleshooting](/agents/troubleshooting).
+
+Common issue: stale `package-lock.json` after dependency changes — operator must regenerate lockfile locally and push.
+
+## Self-hosted configuration
+
+Configure gitlawb env vars in `.env.production`. See [Environment variables](/self-host/environment-variables). Never commit `GITLAWB_AUTH_TOKEN` values to git.

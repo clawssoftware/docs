@@ -1,0 +1,58 @@
+---
+title: Public URLs
+description: Publish apps to slug.sludgy.ai HTTPS URLs.
+icon: globe
+---
+
+Coolify auto-generated hostnames (`*.sslip.io`) **do not work** on the claws compute pool. Public URLs come exclusively from **`claws publish`**.
+
+## Publish
+
+```bash
+claws publish --app=<app-uuid> --port=<host-port>
+```
+
+Returns:
+
+```json
+{
+  "slug": "abc123de",
+  "public_url": "https://abc123de.sludgy.ai",
+  "upstream_url": "http://<pool-host>:<host-port>"
+}
+```
+
+### Options
+
+| Flag | Description |
+| --- | --- |
+| `--app=<uuid>` | Application UUID from deploy response |
+| `--port=<host-port>` | Host port from `ports_mappings` (8081–8999 range) |
+| `--slug=<name>` | Optional vanity slug (lowercase, digits, `-`, 3–64 chars). Collisions return 409. |
+
+## Verify before reporting
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' https://<slug>.sludgy.ai
+```
+
+You **must** see 2xx, 3xx, or an expected 4xx. If you see `000`, `502`, or `503` — the URL is not live. Fix the app first.
+
+<Warning>
+  The single biggest failure mode is reporting URLs you never tested. Always curl successfully or report an honest failure with logs.
+</Warning>
+
+## How routing works
+
+1. `claws publish` registers the slug → pool host:port mapping in the control plane
+2. The Vercel **claws-router** edge resolves `<slug>.sludgy.ai` on each request
+3. TLS terminates at the edge; traffic proxies to your container
+
+## Prerequisites
+
+- Application status must be **`running`** — see [Troubleshooting](/agents/troubleshooting)
+- `--port` must match the **host** side of your `ports_mappings` (e.g. `8081` from `8081:80`)
+
+## Ignore Coolify fqdn
+
+MCP responses may include an `fqdn` field or `_claws_public_url_hint`. The MCP layer strips misleading sslip.io hostnames. Trust only the URL from `claws publish`.

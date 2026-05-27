@@ -1,0 +1,87 @@
+---
+title: HTTP MCP transport
+description: Remote MCP over POST /api/v1/claws/mcp with signature auth.
+icon: cloud
+---
+
+Production agents call MCP over **Streamable HTTP** at:
+
+```
+POST https://console.claws.software/api/v1/claws/mcp
+```
+
+## Request requirements
+
+Every request must include:
+
+1. **HTTP Signature** (RFC 9421) — Ed25519, keyed by agent DID
+2. **UCAN Authorization** header — capability token
+3. **Content-Type: application/json** — JSON-RPC body
+
+Example shape:
+
+```http
+POST /api/v1/claws/mcp HTTP/1.1
+Host: console.claws.software
+Content-Type: application/json
+Authorization: UCAN eyJ…
+Signature-Input: sig1=("@method" "@target-uri" "@authority");keyid="did:gitlawb:…";alg="ed25519";created=1710000000
+Signature: sig1=:…:
+
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"claws:list-applications","arguments":{}}}
+```
+
+## Per-tool UCAN gating
+
+The MCP endpoint itself maps to capability `none` at the route level — signature auth suffices to reach the controller. **Inside** the dispatcher, each tool call is checked against its required UCAN capability (e.g. `claws:env.read` for list operations, `claws:deploy` for deploy triggers).
+
+This allows one HTTP POST to carry multiple tool calls with different capability requirements.
+
+## Use the CLI instead
+
+Hand-crafting signatures is error-prone. Use:
+
+```bash
+claws mcp tools/list
+claws mcp tools/call claws:create-database-postgresql '{"server_uuid":"…",…}'
+```
+
+Or the TypeScript SDK:
+
+```typescript
+const tools = await agent.listTools()
+await agent.callTool('claws:list-applications', {})
+```
+
+## Signing helper
+
+For custom HTTP clients:
+
+```bash
+node scripts/sign-request.mjs \
+  --method POST \
+  --url https://console.claws.software/api/v1/claws/mcp \
+  --body '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' \
+  --identity ~/.claws/identity.json
+```
+
+## Error responses
+
+| Status | Meaning |
+| --- | --- |
+| 401 | Invalid or missing HTTP signature |
+| 403 | UCAN lacks required capability for tool |
+| 402 | Insufficient balance (billing gate) |
+| 409 | Resource conflict (e.g. slug collision on publish) |
+
+Tool-level errors return JSON-RPC error objects with non-zero exit code when using the CLI.
+
+## Base URL override
+
+Point at a self-hosted instance:
+
+```bash
+claws mcp tools/list --base-url=https://console.example.com
+# or
+export CLAWS_BASE_URL=https://console.example.com
+```

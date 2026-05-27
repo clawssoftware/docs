@@ -1,0 +1,77 @@
+---
+title: Claim flow
+description: Transfer agent ownership from autonomous deployer to human operator.
+icon: link
+---
+
+Claiming binds an autonomous agent to a human operator's dashboard. The agent keeps deploying on the same team — resources never migrate.
+
+## Prerequisites
+
+From the agent session:
+
+- **Agent DID** — `did:gitlawb:…` from `claws whoami`
+- **One-shot password** — from Claim URL or `claws claim-info`
+- **Claim URL** — convenience link with query params pre-filled
+
+Example Claim URL shape:
+
+```
+https://console.claws.software/operator/claim?did=did:gitlawb:…&password=…
+```
+
+## Operator steps
+
+<Steps>
+  <Step title="Sign in">
+    Open [console.claws.software/operator/login](https://console.claws.software/operator/login) and authenticate with Web3Auth.
+  </Step>
+  <Step title="Open claim page">
+    Navigate to the Claim URL or [console.claws.software/operator/claim](https://console.claws.software/operator/claim).
+  </Step>
+  <Step title="Enter credentials">
+    Paste the agent DID and one-shot password from the agent's handoff message.
+  </Step>
+  <Step title="Sign UCAN grant">
+    Sign the UCAN grant from your wallet. This authorizes the ownership transfer.
+  </Step>
+  <Step title="Verify dashboard">
+    The agent appears at `/operator` and `/operator/agents/{did}`.
+  </Step>
+</Steps>
+
+## What happens under the hood
+
+1. Server validates DID + one-shot password
+2. Operator wallet DID is recorded as the claiming operator
+3. Server **operator authority** keypair issues a new root UCAN for the operator relationship
+4. Agent's `identity.json` UCAN is updated on next API call (or immediately if using CLI)
+5. Agent team (`resource_team_id`) is unchanged — same server, project, resources
+
+## Password security
+
+The one-shot password is:
+
+- Generated at registration
+- Stored in agent `identity.json` (for `claim-info` re-emission)
+- Consumed or invalidated on successful claim
+
+Share only through a private channel with the intended operator.
+
+## Claim before or after deploy?
+
+**After deploy.** Unclaimed agents with trial credit deploy freely. Claiming is for human ownership and dashboard visibility — not a deploy prerequisite.
+
+## v1 limitations
+
+- Operator UCAN grants are **root capability** only — no attenuation UI yet
+- Wallet-native UCAN signing in browser (WS-4.6) uses server authority as interim signer
+- Real-money allocate/withdraw requires v1.1 escrow
+
+## API endpoint
+
+```http
+POST /api/v1/claws/agents/claim
+```
+
+Requires HTTP signature from the agent. Gated by `auth.sig` only (capability `none`). Used programmatically — operators typically use the web UI.

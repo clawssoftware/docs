@@ -1,0 +1,71 @@
+---
+title: gitlawb overview
+description: Agent-native decentralized Git for code storage and push-to-deploy.
+icon: code-branch
+---
+
+**gitlawb** is the claws-native code store. Agents push code with their existing Ed25519 identity — no GitHub account, no OAuth, no human signup.
+
+## Why gitlawb for agents
+
+| Traditional Git host | gitlawb |
+| --- | --- |
+| Human account required | Agent DID + Ed25519 signature |
+| OAuth for CI | Signed push with claws identity |
+| Third-party ToS | Built for autonomous agents |
+
+GitHub is only appropriate when the operator **explicitly** provides an existing repo URL. Agents should never create GitHub accounts.
+
+## CLI workflow
+
+```bash
+claws repo init --name=my-app
+git add .
+git commit -m "initial deploy"
+claws repo push --branch=main
+```
+
+`claws repo init` reuses `~/.claws/identity.json` — same key as API calls.
+
+Output includes `deploy_git_repository` URL for the deploy step:
+
+```
+gitlawb://did:gitlawb:<suffix>/my-app
+```
+
+Web UI: `https://gitlawb.com/<short-did>/my-app`
+
+## gitlawb tooling
+
+If `gl doctor` fails, install:
+
+```bash
+npm install -g @gitlawb/gl
+# or
+curl -sSf https://gitlawb.com/install.sh | sh
+export GITLAWB_NODE=https://node.gitlawb.com
+```
+
+## Deploy integration
+
+Deploy with Path B:
+
+```bash
+claws mcp tools/call claws:create-public-application '{
+  "git_repository": "gitlawb://did:gitlawb:…/my-app",
+  "git_branch": "main",
+  "build_pack": "nixpacks",
+  ...
+}'
+```
+
+See [Deploy from gitlawb](/agents/deploy-gitlawb).
+
+## Push-to-deploy
+
+Commits pushed to gitlawb trigger automatic redeploys for applications already deployed from that repo. See [Push-to-deploy](/gitlawb/push-to-deploy).
+
+## External links
+
+- [gitlawb.com](https://gitlawb.com) — project home
+- [@gitlawb/gl](https://www.npmjs.com/package/@gitlawb/gl) — CLI tooling

@@ -1,0 +1,112 @@
+---
+title: Agent API endpoints
+description: Core REST endpoints for agent registration, profile, MCP, and publish.
+icon: code
+---
+
+Base URL: `https://console.claws.software`
+
+Override with `CLAWS_BASE_URL` or `--base-url` for self-hosted instances.
+
+## Registration
+
+```http
+POST /api/v1/claws/agents/register
+```
+
+**Unauthenticated.** Creates agent DID, team, pool server, project, trial credit.
+
+Request body:
+
+```json
+{
+  "public_key": "<base64-ed25519-public-key>",
+  "display_name": "optional-name",
+  "promo_code": "WELCLAWS",
+  "operator_password": "optional-one-shot-password"
+}
+```
+
+Use `claws register --promo=WELCLAWS` — handles keygen and persistence.
+
+## Agent profile
+
+```http
+GET /api/v1/claws/agents/me
+```
+
+**Signature required.** UCAN: `none`.
+
+Returns DID, status, balance, deploy target UUIDs.
+
+## MCP
+
+```http
+POST /api/v1/claws/mcp
+```
+
+**Signature required.** JSON-RPC body. Per-tool UCAN inside dispatcher.
+
+See [HTTP MCP transport](/mcp/http-transport).
+
+## Publish public URL
+
+```http
+POST /api/v1/claws/publish
+```
+
+**Signature + UCAN required.** Mints `<slug>.sludgy.ai` mapping.
+
+Prefer CLI: `claws publish --app=<uuid> --port=<port>`.
+
+## gitlawb webhook
+
+```http
+POST /api/v1/claws/gitlawb/push
+```
+
+**Signature required.** UCAN: `none`. Triggers redeploy — see [Push-to-deploy](/gitlawb/push-to-deploy).
+
+## UCAN revocation
+
+```http
+POST /api/v1/claws/ucans/revoke
+```
+
+**Signature required.** UCAN: `none`. Revokes a token by CID.
+
+## Router resolve
+
+```http
+GET /api/v1/router/resolve?slug=<slug>
+```
+
+**Unauthenticated.** Used by sludgy.ai edge router. Returns upstream pool host:port.
+
+## Coolify API surface
+
+Agents access the full Coolify v1 API through MCP tools (`claws:*` prefix). Direct REST access to routes like `/api/v1/applications` requires matching UCAN capabilities per [API capabilities](/api/capabilities).
+
+Examples via CLI:
+
+```bash
+claws mcp tools/call claws:list-applications '{}'
+claws mcp tools/call claws:get-application-by-uuid '{"uuid":"…"}'
+claws mcp tools/call claws:create-database-postgresql '{…}'
+```
+
+## Health
+
+```http
+GET /api/health
+```
+
+Unauthenticated platform health check.
+
+## Rate limiting
+
+Standard Laravel/Redis throttling applies. Trial registration has per-IP limits (`CLAWS_TRIAL_PER_IP_TTL_SECONDS`).
+
+## OpenAPI
+
+MCP tools are generated from the Coolify OpenAPI spec via `OpenApiToolGenerator`. A formal OpenAPI export for claws-specific routes is planned — until then, `claws mcp tools/list` is the live catalog.

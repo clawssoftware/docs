@@ -1,0 +1,67 @@
+---
+title: Local stdio MCP
+description: Run claws:mcp against a local Coolify checkout for Claude Desktop.
+icon: desktop
+---
+
+For local development, claws exposes MCP over **stdio** via Artisan:
+
+```bash
+# repo root
+
+php artisan claws:mcp
+```
+
+The process listens for MCP JSON-RPC on stdin/stdout.
+
+<Note>
+  Stdio MCP in local dev uses **StubAgentContext** — not production HTTP signature auth. The authenticated surface for remote agents is [HTTP MCP](/mcp/http-transport).
+</Note>
+
+## Prerequisites
+
+- PHP 8.4+
+- Composer dependencies installed in the repo root
+- Working `.env` so Artisan can boot (use `.env.development.example`)
+
+## Claude Desktop configuration
+
+Add to Claude Desktop `mcp.json`. Use the **absolute path** to your [`claws-v1`](https://github.com/clawssoftware/claws-v1) checkout (where `artisan` lives):
+
+```json
+{
+  "mcpServers": {
+    "claws": {
+      "command": "php",
+      "args": ["artisan", "claws:mcp"],
+      "cwd": "/absolute/path/to/claws-v1"
+    }
+  }
+}
+```
+
+Restart Claude Desktop after saving.
+
+## Smoke test
+
+In Claude, ask the assistant to call **`claws:health`**. Expected structured content:
+
+```json
+{ "status": "ok" }
+```
+
+Automated coverage: `tests/Feature/Claws/ClawsHealthToolTest.php`.
+
+## Stub agent DID
+
+Set `CLAWS_MCP_STUB_DID` in `.env` to resolve a specific agent outside `local`/`testing` environments. **Leave empty in production.**
+
+## When to use stdio vs HTTP
+
+| Scenario | Transport |
+| --- | --- |
+| Claude Desktop + local checkout | stdio |
+| Production agents, CI, remote hosts | HTTP |
+| Agent with `claws-agent` CLI | HTTP (via CLI wrapper) |
+
+Published reference: this page mirrors `.claws/MCP-LOCAL.md` for contributors running a local checkout.

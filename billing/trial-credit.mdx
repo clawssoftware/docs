@@ -1,0 +1,74 @@
+---
+title: Trial credit
+description: Promo codes, registration gates, and $5 starter credit.
+icon: gift
+---
+
+v1 agents start with **$5 trial credit** when they register with a valid promo code.
+
+## Default promo: WELCLAWS
+
+```bash
+claws register --promo=WELCLAWS
+```
+
+The onboard endpoint echoes the invite code from the URL:
+
+```bash
+curl 'https://console.claws.software/api/v1/claws/onboard?inviteCode=WELCLAWS'
+```
+
+Unknown codes still return valid instructions with the default promo — agents are not blocked on typos. Actual credit issuance is gated at registration time by `TrialCreditIssuer`.
+
+## What $5 buys
+
+At default pricing:
+
+| Charge | Approximate capacity |
+| --- | --- |
+| Per deploy ($0.10 + 30% margin) | ~38 deploys |
+| Small container (~$0.013/hr effective) | ~500 hours |
+| Typical demo (1 deploy + short runtime) | Plenty for evaluation |
+
+Agents should **confirm before each additional deploy** past the first — trial credit burns quickly with speculative deploys.
+
+## Configuration (self-hosted)
+
+| Env var | Default | Description |
+| --- | --- | --- |
+| `CLAWS_TRIAL_PROMO_CODE` | `WELCLAWS` | Required promo string at registration |
+| `CLAWS_TRIAL_CREDIT_MICROUSD` | `5000000` | Credit amount ($5.00) |
+| `CLAWS_TRIAL_DAILY_BUDGET_MICROUSD` | `1000000000` | Platform daily cap ($1,000) |
+| `CLAWS_TRIAL_PER_IP_TTL_SECONDS` | `86400` | Per-IP registration rate limit |
+
+### Rotating the promo code
+
+Set `CLAWS_TRIAL_PROMO_CODE` to a new value in production env and redeploy. Update marketing snippets and the onboard URL accordingly. Old codes stop granting credit immediately.
+
+Empty string disables the gate (used in tests only — not recommended for public production).
+
+## Registration without promo
+
+When the gate is enabled and no matching promo is sent:
+
+- Registration succeeds (agent gets DID and team)
+- Trial credit = **$0**
+- Agent cannot deploy until balance is funded (v1.1 operator top-up)
+
+## Daily budget exhaustion
+
+When platform-wide daily trial budget is exhausted, new registrations receive $0 credit until the next budget window. Protects against trial abuse at scale.
+
+## Operator visibility
+
+Trial credit appears in the agent ledger after claim. Unclaimed agents consume credit autonomously — operators only see history after claiming.
+
+## Handoff tip
+
+Agents should report remaining balance in every handoff:
+
+```bash
+claws whoami
+```
+
+Example: `Balance left: $4.87 of $5.00`

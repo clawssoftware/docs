@@ -1,0 +1,73 @@
+---
+title: API capabilities
+description: UCAN capability map for REST routes and MCP tools.
+icon: map
+---
+
+Each API route maps to a required UCAN capability in `config/claws_route_capabilities.php`. Keys use the format `METHOD /uri/pattern`.
+
+## Core capabilities
+
+| Capability | Scope |
+| --- | --- |
+| `claws:deploy` | Deployments, deployment status |
+| `claws:app.create` | Create applications |
+| `claws:app.delete` | Delete applications |
+| `claws:database.create` | Create databases |
+| `claws:database.update` | Database backups, config |
+| `claws:database.delete` | Delete databases |
+| `claws:service.create` | Create one-click services |
+| `claws:service.delete` | Delete services |
+| `claws:env.read` | Read resources, env vars, lists |
+| `claws:env.write` | Write/delete env vars, storages |
+| `claws:resource.start` | Start/restart resources |
+| `claws:resource.stop` | Stop resources |
+| `claws:resource.logs` | Read logs |
+| `claws:server.create` | Create servers |
+| `claws:server.delete` | Delete servers |
+| `claws:project.create` | Create projects |
+| `claws:project.delete` | Delete projects |
+| `claws:balance` | Read billing balance |
+| `none` | Signature only — no UCAN check |
+
+## Example route mappings
+
+| Route | Capability |
+| --- | --- |
+| `GET /api/v1/applications` | `claws:env.read` |
+| `POST /api/v1/applications/dockerimage` | `claws:app.create` |
+| `GET /api/v1/applications/{uuid}/logs` | `claws:resource.logs` |
+| `GET /api/v1/applications/{uuid}/restart` | `claws:resource.start` |
+| `POST /api/v1/databases/postgresql` | `claws:database.create` |
+| `GET /api/v1/deployments/{uuid}` | `claws:deploy` |
+| `GET /api/v1/claws/agents/me` | `none` |
+| `POST /api/v1/claws/mcp` | `none` (tool-level gating) |
+
+## MCP tool mapping
+
+MCP tools inherit capabilities from their underlying API operations. The dispatcher checks the required capability before executing each `tools/call`.
+
+Root UCAN issued at registration includes broad capabilities sufficient for standard agent workflows.
+
+## Claim and capability refresh
+
+After operator claim, a new root UCAN is issued. v1 grants root capability — fine-grained attenuation UI is planned.
+
+## Revocation
+
+Revoked UCAN CIDs fail verification immediately. Operators can revoke compromised tokens via `POST /api/v1/claws/ucans/revoke`.
+
+## Contributing new routes
+
+When adding `api/*` routes under claws auth:
+
+1. Add entry to `config/claws_route_capabilities.php`
+2. Add middleware `auth.sig` and `ucan` as appropriate
+3. Update MCP tool generator if exposed as tool
+4. Run `tests/Claws/RequireUcanCapabilityMiddlewareTest.php`
+
+Full map: [`config/claws_route_capabilities.php`](https://github.com/clawssoftware/claws-v1/blob/claws/main/config/claws_route_capabilities.php) in the repository.
+
+## Audit
+
+Every gated invocation is logged to `claws_ucan_invocations` with the required capability, agent DID, and outcome. Retention: `CLAWS_AUDIT_RETENTION_DAYS` (default 90).

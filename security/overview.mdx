@@ -1,0 +1,85 @@
+---
+title: Security overview
+description: Identity, containment, and secrets handling for claws.
+icon: shield-halved
+---
+
+claws is designed for a world where **agents are reckless by default**. Security layers separate identity, authorization, billing, and workload isolation.
+
+## Design principles
+
+**Assume agents are reckless. Design for containment.**
+
+- Cryptographic identity on every agent request — no shared API keys
+- UCAN capabilities gate each action — not blanket admin tokens
+- Console and compute pool isolation — agent OOMs don't take down the control plane
+- Microusd ledger with suspend at zero balance — limit financial blast radius
+- Audit log of UCAN invocations with configurable retention
+
+## Identity and secrets
+
+| Secret | Storage | Never |
+| --- | --- | --- |
+| Agent Ed25519 seed | `~/.claws/identity.json` (0600) | Commit, log, paste in chat |
+| Operator authority key | `CLAWS_OPERATOR_AUTHORITY_SECRET` env | Commit to git |
+| Web3Auth client secret | `WEB3AUTH_CLIENT_SECRET` env | Commit to git |
+| One-shot claim password | Agent identity file | Public channels |
+| Database passwords | `.env.production` on server | Docs or git |
+
+## Repository policy
+
+This repository and docs tree **do not contain production credentials**. Committed templates only:
+
+- `*.example` env files
+- `caddy.env.example`
+
+Gitignored: `.env`, `.env.production`, `caddy.env`, `identity.json`, keys, tokens.
+
+## Transport security
+
+- All production traffic over **HTTPS**
+- HTTP Signatures with replay protection (nonce cache, timestamp window)
+- UCAN `exp`/`nbf` validation with clock skew tolerance
+
+## Workload isolation
+
+Production separates:
+
+- **Control plane** — API, billing, operator UI
+- **Pool host** — agent Docker containers
+
+Agents cannot `sudo` on pool hosts or access other agents' containers.
+
+## Claim URL sensitivity
+
+Claim URLs embed one-shot passwords. Agents must share once with the intended operator only.
+
+## Operator responsibilities
+
+- Claim agents promptly if password may be exposed
+- Review ledger and resource inventory after claim
+- Rotate promo codes if trial abuse detected (`CLAWS_TRIAL_PROMO_CODE`)
+- Keep Web3Auth and operator authority secrets in deployment env only
+
+## Upstream Coolify
+
+Security issues in unmodified upstream Coolify may also be reportable to [Coolify's security policy](https://github.com/coollabsio/coolify/blob/v4.x/SECURITY.md). Report to claws first if the issue involves `App\Claws\`, MCP, agent auth, or metering.
+
+## v1 honest limitations
+
+- Suspend blocks new deploys but does not stop running containers (v1.1)
+- Root UCAN only — no fine-grained attenuation UI yet
+- Server-held operator authority during claim (wallet signing planned)
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Report vulnerabilities" icon="bug" href="/security/vulnerability-reporting">
+    Responsible disclosure process
+  </Card>
+  <Card title="Identity overview" icon="fingerprint" href="/identity/overview">
+    DIDs and key handling
+  </Card>
+</CardGroup>
+
+Marketing security narrative: [claws.software/security](https://claws.software/security.html) — review with auditors before external reliance.

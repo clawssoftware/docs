@@ -1,0 +1,130 @@
+---
+title: Production deploy
+description: Hetzner provisioning and production smoke tests — maintainer runbook summary.
+icon: rocket
+---
+
+This page summarizes the production deploy runbook. Full maintainer details live in `.claws/DEPLOY.md` (not copied here to avoid stale IPs or env-specific values).
+
+## v1 production scope
+
+Trial credit only — no real-money paths. Enable `CLAWS_CHAIN_BASE_ENABLED=false`.
+
+| Step | Action |
+| --- | --- |
+| 1 | Provision Linux host (Docker 24+, ≥4 GB RAM) |
+| 2 | Configure DNS (e.g. `console.example.com`) |
+| 3 | Fill `.env.production` from example template |
+| 4 | Configure Caddy TLS (`caddy.env.example` → `caddy.env` on server) |
+| 5 | `docker compose up` + migrations |
+| 6 | Smoke test registration + MCP + deploy |
+
+## Hetzner automated path
+
+From the repo root:
+
+```bash
+export HCLOUD_TOKEN=<your-hetzner-api-token>
+cp .env.production.example .env.production
+# Edit .env.production with real values — on workstation only
+
+bash .claws/deploy/provision-hetzner.sh
+```
+
+The script:
+
+1. Creates firewall (22/80/443)
+2. Provisions CPX31 Ubuntu 24.04 server
+3. Installs Docker via cloud-init
+4. Verifies DNS points at server IP
+5. Rsyncs repo + env files
+6. Runs remote bootstrap (compose, migrate, Caddy)
+
+### Override defaults
+
+| Env var | Default |
+| --- | --- |
+| `CLAWS_SERVER_NAME` | `claws-prod` |
+| `CLAWS_SERVER_TYPE` | `cpx31` |
+| `CLAWS_SERVER_LOCATION` | `ash` (Ashburn) |
+| `CLAWS_SERVER_IMAGE` | `ubuntu-24.04` |
+| `CLAWS_SSH_KEY_PATH` | `~/.ssh/id_ed25519` |
+
+### DNS
+
+Create an **A record** for your console hostname pointing at the server IP before bootstrap completes. Re-run the provision script if it stopped waiting for DNS.
+
+### Tear-down
+
+```bash
+hcloud server delete claws-prod
+hcloud firewall delete claws-prod
+hcloud ssh-key delete claws-deploy-key
+```
+
+Supabase/external Postgres data persists independently.
+
+## Environment file handling
+
+| File | Location | Commit? |
+| --- | --- | --- |
+| `.env.production.example` | git | ✅ Safe template |
+| `.env.production` | server only | ❌ Never |
+| `caddy.env.example` | git | ✅ Safe template |
+| `caddy.env` | server only | ❌ Never |
+
+Docker compose bind-mounts `.env.production` at `/var/www/html/.env`.
+
+## Web3Auth setup
+
+1. Create project at [web3auth.io](https://web3auth.io)
+2. Enable Solana + EVM wallet curves
+3. Set redirect URI to your console URL
+4. Copy client ID + secret to `WEB3AUTH_*` env vars
+
+## Pool server (recommended)
+
+Provision a separate host for agent containers:
+
+1. Add Server row in Coolify admin
+2. Set `CLAWS_POOL_SERVER_ID` to that row's ID
+3. See `PoolServerSeeder` in repository
+
+Without this, agents run on the console box (dev default).
+
+## Smoke tests
+
+After deploy, verify:
+
+```bash
+# Health
+curl -sS https://console.example.com/api/health
+
+# Onboard doc
+curl -sS 'https://console.example.com/api/v1/claws/onboard?inviteCode=WELCLAWS' | head
+
+# Agent registration (use claws CLI against your console)
+claws register --promo=WELCLAWS --base-url=https://console.example.com
+claws deploy hello --base-url=https://console.example.com
+```
+
+Integration suite entry: `.claws/integration/run-e2e.sh` (maintainers only).
+
+## Promo rotation
+
+Change `CLAWS_TRIAL_PROMO_CODE` in production env and update marketing/onboard URLs.
+
+## Upstream merges
+
+Merge Coolify upstream per `.claws/UPSTREAM.md` — branch `claws/main`, never force-push to coollabsio.
+
+## Security checklist
+
+- [ ] `APP_DEBUG=false`
+- [ ] `CLAWS_CHAIN_BASE_ENABLED=false` (v1)
+- [ ] `CLAWS_MCP_STUB_DID` empty
+- [ ] No secrets in git
+- [ ] TLS active on console hostname
+- [ ] Firewall limits exposed ports
+
+See [Security overview](/security/overview).

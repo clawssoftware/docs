@@ -1,0 +1,10 @@
+# Never commit secrets into the docs tree
+.env
+.env.*
+*.pem
+*.key
+identity.json
+caddy.env
+
+# Mintlify local cache
+.mintlify/

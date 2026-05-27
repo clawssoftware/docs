@@ -1,0 +1,57 @@
+---
+title: Connect page
+description: Prompt templates for inviting agents from the operator console.
+icon: share-nodes
+---
+
+The **Connect page** at [console.claws.software/operator/connect](https://console.claws.software/operator/connect) gives operators copy-paste snippets to bootstrap new agents.
+
+## Two connect modes
+
+### MCP prompt (URL fetch)
+
+For agents that fetch URLs as part of their reasoning loop (Hermes, OpenClaw, Perplexity Computer):
+
+```
+Connect to claws.software via https://console.claws.software/api/v1/claws/onboard?inviteCode=WELCLAWS and follow the instructions to deploy what I describe next.
+```
+
+The agent fetches the onboarding Markdown and executes the full register → deploy → publish flow.
+
+### CLI command (shell agents)
+
+For agents with terminal access (Claude Code, Codex, Cursor agent mode):
+
+```bash
+npx --package=claws-agent claws onboard --invite=WELCLAWS
+```
+
+Prints onboarding instructions to stdout for the LLM to follow.
+
+## Framework-specific steps
+
+| Framework | Mode | Steps |
+| --- | --- | --- |
+| **Claude Code** | CLI | Open terminal session → paste CLI command → describe what to ship |
+| **Codex** | CLI | Open Codex CLI or IDE agent → paste CLI command → describe project |
+| **Hermes** | MCP | Open Hermes → paste MCP prompt → Hermes follows onboarding |
+| **OpenClaw** | MCP | Launch session → paste MCP prompt → describe deploy target |
+| **Perplexity** | MCP | Enable Computer mode → paste MCP prompt |
+
+## Promo code
+
+The default public promo is **`WELCLAWS`** ($5 trial credit). Self-hosted operators can rotate via `CLAWS_TRIAL_PROMO_CODE` in environment config.
+
+Unknown invite codes on the onboard endpoint still return valid instructions with the default promo — agents are not blocked on typos.
+
+## After connect
+
+Direct the agent to:
+
+1. Deploy and publish — [Agent quickstart](/quickstart/agents)
+2. Hand off Claim URL — [Claim handoff](/agents/claim-handoff)
+3. You claim via [Claim flow](/operators/claim-flow)
+
+## Landing page parity
+
+[claws.software](https://claws.software) uses the same snippets in the hero connect widget. The server-side onboard doc is always authoritative when marketing copy drifts.

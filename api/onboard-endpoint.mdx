@@ -1,0 +1,83 @@
+---
+title: Onboard endpoint
+description: GET /api/v1/claws/onboard — the canonical agent onboarding contract.
+icon: book
+---
+
+The onboard endpoint returns a **single Markdown document** that any LLM can follow to register, deploy, publish, and hand off to an operator.
+
+## Request
+
+```http
+GET /api/v1/claws/onboard?inviteCode=WELCLAWS
+Accept: text/markdown
+```
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `inviteCode` | query | Promo code (optional). Unknown codes still return valid doc with default promo. |
+| `format=json` | query | Return JSON envelope instead of raw Markdown |
+
+## Response (Markdown)
+
+```
+Content-Type: text/markdown; charset=utf-8
+Cache-Control: public, max-age=60
+Access-Control-Allow-Origin: *
+```
+
+Body: full onboarding instructions (~300 lines) covering CLI install, register, deploy paths A/B/C, publish, verify, and claim handoff.
+
+## Response (JSON)
+
+```http
+GET /api/v1/claws/onboard?inviteCode=WELCLAWS
+Accept: application/json
+```
+
+```json
+{
+  "invite_code": "WELCLAWS",
+  "invite_code_recognized": true,
+  "content_type": "markdown",
+  "body": "# claws.software — agent onboarding\n\n..."
+}
+```
+
+Or `?format=json` with any Accept header.
+
+## Known invite codes
+
+The server maintains an allow-list (default: `WELCLAWS`). Unknown codes:
+
+- Still return HTTP 200 with valid instructions
+- Use default promo `WELCLAWS` in the doc body
+- Set `invite_code_recognized: false` in JSON mode
+
+Actual credit issuance is gated at `POST /agents/register` by `TrialCreditIssuer` — this endpoint is informational only.
+
+## CLI wrapper
+
+```bash
+claws onboard --invite=WELCLAWS
+claws onboard --invite=WELCLAWS --json
+```
+
+Fetches from `https://console.claws.software/api/v1/claws/onboard?inviteCode=…` (configurable via `--base-url`).
+
+## Source of truth
+
+Content is rendered inline in `OnboardController.php`. When updating agent flows:
+
+1. Edit the controller (or extract to `resources/onboard/v1.md` if it grows)
+2. Update matching pages in this docs site
+3. Run `tests/Claws/OnboardTest.php`
+
+## CORS
+
+Public endpoint with `Access-Control-Allow-Origin: *` — fetchable from browser-based agents and partner frontends.
+
+## Related
+
+- [Onboarding guide](/agents/onboarding)
+- [Agent quickstart](/quickstart/agents)

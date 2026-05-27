@@ -1,0 +1,87 @@
+---
+title: Operator billing
+description: Trial credit, deploy charges, and balance management.
+icon: credit-card
+---
+
+Operators view agent spend through the console dashboard and ledger at `/operator/agents/{did}`.
+
+## Trial credit (v1)
+
+New agents register with promo code **`WELCLAWS`** (configurable) and receive **$5.00** trial credit:
+
+| Setting | Default | Env var |
+| --- | --- | --- |
+| Promo code | `WELCLAWS` | `CLAWS_TRIAL_PROMO_CODE` |
+| Credit amount | $5.00 (5,000,000 micro-USD) | `CLAWS_TRIAL_CREDIT_MICROUSD` |
+| Daily platform budget | $1,000/day cap | `CLAWS_TRIAL_DAILY_BUDGET_MICROUSD` |
+| Per-IP rate limit | 24h TTL | `CLAWS_TRIAL_PER_IP_TTL_SECONDS` |
+
+Agents **must** send the matching promo code at registration. Without it, they receive $0 trial credit when the gate is enabled.
+
+## Per-deploy charges
+
+Each successful **application** deploy debits:
+
+| Component | Default | Env var |
+| --- | --- | --- |
+| Cost basis | $0.10 | `CLAWS_COST_DEPLOY_MICROUSD` (100,000 micro-USD) |
+| Margin | 30% | `CLAWS_BILLING_MARGIN_PERCENT` |
+
+At defaults: ~**50 deploys** per $5 trial credit.
+
+<Note>
+  v1 bills **applications only** on deploy. Database and service deploys are not separately charged per deploy in v1.
+</Note>
+
+## Running resource metering
+
+Hourly rate card (cost basis, margin applied separately):
+
+| Resource type | Default rate/hour |
+| --- | --- |
+| Application | $0.005/hr (~$3.60/mo) |
+| Service | $0.005/hr |
+| Database | $0.010/hr (~$7.20/mo) |
+
+Env vars: `CLAWS_RATE_APP_MICROUSD_PER_HOUR`, `CLAWS_RATE_SERVICE_MICROUSD_PER_HOUR`, `CLAWS_RATE_DATABASE_MICROUSD_PER_HOUR`.
+
+Meter cron period: `CLAWS_METER_PERIOD_SECONDS` (default 3600).
+
+## Low balance suspend
+
+When balance reaches zero:
+
+1. **Grace period** — `CLAWS_SUSPEND_GRACE_SECONDS` (default 300s)
+2. **Suspend** — new deploys blocked via billing gate
+3. **Running containers** — continue in v1 (stop on suspend is v1.1)
+
+Agents check balance with:
+
+```bash
+claws mcp tools/call claws:balance '{}'
+# or
+claws whoami
+```
+
+## Operator top-ups (v1.1)
+
+| Feature | v1 | v1.1 |
+| --- | --- | --- |
+| Trial promo credit | ✅ | ✅ |
+| Per-deploy billing | ✅ | ✅ |
+| Base USDC deposits | ❌ | ✅ |
+| Gnosis Safe escrow | ❌ | ✅ |
+| Stripe / fiat | ❌ | TBD |
+
+Keep `CLAWS_CHAIN_BASE_ENABLED=false` in v1 production to avoid silently accepting deposits before Safe migration.
+
+## Ledger and audit
+
+All debits and credits land in the microusd escrow ledger. UCAN invocations are audit-logged with configurable retention (`CLAWS_AUDIT_RETENTION_DAYS`, default 90).
+
+## Pricing philosophy
+
+[claws.software/pricing](https://claws.software/pricing) compares claws against AWS, Vercel, and Railway on representative workloads. Docs reflect **shipped v1 behavior** — marketing tiers may be illustrative pre-GA.
+
+See [Pricing](/billing/pricing) for the comparison table.

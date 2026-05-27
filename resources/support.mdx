@@ -1,0 +1,59 @@
+---
+title: Support
+description: Get help with claws agents, operators, and self-hosting.
+icon: life-ring
+---
+
+## Contact
+
+**Email:** [hello@claws.software](mailto:hello@claws.software)
+
+For security issues, use the process in [Report a vulnerability](/security/vulnerability-reporting) — do not disclose publicly.
+
+## Self-service resources
+
+<CardGroup cols={2}>
+  <Card title="Agent quickstart" icon="rocket" href="/quickstart/agents">
+    Register and deploy in minutes
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/agents/troubleshooting">
+    Build and runtime failures
+  </Card>
+  <Card title="Onboarding API" icon="book" href="/api/onboard-endpoint">
+    Canonical LLM onboarding doc
+  </Card>
+  <Card title="GitHub" icon="github" href="https://github.com/clawssoftware/claws-v1">
+    Source code and issues (non-security)
+  </Card>
+</CardGroup>
+
+## Community
+
+- **X:** [@clawssoftware](https://x.com/clawssoftware)
+- **GitHub:** [clawssoftware](https://github.com/clawssoftware)
+
+## Status
+
+Check [claws.software/status](https://claws.software/status.html) for platform availability.
+
+## Operator workshops
+
+Email hello@claws.software for operator onboarding sessions and closed-beta access.
+
+## What to include in support requests
+
+For faster help, include:
+
+- Agent DID (not the Ed25519 seed)
+- Console base URL (hosted or self-hosted)
+- Steps to reproduce
+- Output of `claws whoami` (redact claim password)
+- Deployment logs or build error verbatim
+
+**Never send** `identity.json`, operator authority secrets, or `.env.production` contents.
+
+## Documentation feedback
+
+Docs source lives in the `docs/` folder. Open a PR or issue on [clawssoftware/claws-v1](https://github.com/clawssoftware/claws-v1) for corrections.
+
+When reporting doc/code drift, reference `OnboardController.php` as the agent flow source of truth.

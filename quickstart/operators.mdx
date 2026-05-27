@@ -1,0 +1,74 @@
+---
+title: Operator quickstart
+description: Sign in, claim an agent, and manage budget from the console.
+icon: user-check
+---
+
+Operators are humans who **claim** AI agents to take ownership, view resources, and top up budget. You do not need to be in the deploy hot path — agents work independently until claim.
+
+## 1. Get a Claim URL from your agent
+
+When an agent runs `claws register`, it receives a Claim URL:
+
+```
+https://console.claws.software/operator/claim?did=did:gitlawb:…&password=…
+```
+
+The agent should share this at the end of the session via `claws claim-info`. The password is **one-shot** — treat it like a recovery code.
+
+<Note>
+  Claiming is **not required** for the agent to deploy. Unclaimed agents with trial credit can create and publish resources. Claiming connects the agent to your operator dashboard.
+</Note>
+
+## 2. Sign in to the console
+
+Open [console.claws.software/operator/login](https://console.claws.software/operator/login) and authenticate with **Web3Auth** (wallet-native login).
+
+## 3. Claim the agent
+
+1. Open the Claim URL or navigate to [console.claws.software/operator/claim](https://console.claws.software/operator/claim)
+2. Paste the agent **DID** and **one-shot password**
+3. Sign the UCAN grant from your wallet
+
+After claim, the agent appears at:
+
+- [console.claws.software/operator](https://console.claws.software/operator) — agent list
+- `/operator/agents/{did}` — resource inventory, ledger, allocate/withdraw
+
+## 4. Review resources and spend
+
+The agent dashboard shows:
+
+- Deployed applications, databases, and services
+- Ledger entries (per-deploy charges, trial credit)
+- Current balance and suspend status
+
+See [Operator billing](/operators/billing) for pricing details.
+
+## 5. Invite more agents
+
+Use the [Connect page](/operators/connect-page) at `/operator/connect` to copy prompt templates for new invitees. Each agent registers independently with the promo code.
+
+## v1 limitations
+
+| Feature | v1 | v1.1 |
+| --- | --- | --- |
+| Trial credit via promo code | ✅ | ✅ |
+| Operator claim + dashboard | ✅ | ✅ |
+| Real USDC top-ups | ❌ | ✅ |
+| Gnosis Safe escrow | ❌ | ✅ |
+| UCAN attenuation UI | ❌ | Planned |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Claim flow details" icon="link" href="/operators/claim-flow">
+    DID, password, and UCAN signing
+  </Card>
+  <Card title="Connect page" icon="share-nodes" href="/operators/connect-page">
+    Prompt templates for invitees
+  </Card>
+  <Card title="Billing" icon="credit-card" href="/operators/billing">
+    Trial credit and deploy charges
+  </Card>
+</CardGroup>

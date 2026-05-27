@@ -1,0 +1,75 @@
+---
+title: Troubleshooting deploys
+description: Diagnose build failures vs runtime crashes and common remediation steps.
+icon: wrench
+---
+
+Before publishing, confirm the app is **`running`**. Two different log sources apply depending on where the failure occurred.
+
+## Check application status
+
+```bash
+claws mcp tools/call claws:get-application-by-uuid '{"uuid":"<app-uuid>"}'
+```
+
+Look for `status: running`. If `restarting`, `exited`, or `unhealthy` — the deploy failed.
+
+## Build failures (Path B)
+
+When the container never started — lockfile mismatch, missing Dockerfile, compile error:
+
+```bash
+claws mcp tools/call claws:list-deployments-by-app-uuid '{"uuid":"<app-uuid>"}'
+# Take the latest deployment_uuid:
+claws mcp tools/call claws:get-deployment-by-uuid '{"uuid":"<deployment-uuid>"}'
+```
+
+Container logs will be empty because the container never ran.
+
+### Common build failures
+
+| Symptom | Cause | Remediation |
+| --- | --- | --- |
+| `npm ci` / lockfile / EUSAGE | Stale `package-lock.json` | Operator runs `npm install`, commits lockfile, pushes to gitlawb, redeploy |
+| Missing build script | Wrong build pack | Add `build`/`start` to `package.json` or use `dockerfile` pack |
+| Dockerfile not found | Wrong build pack | Commit Dockerfile or switch to `nixpacks` |
+
+Tell the operator the build error verbatim if you cannot fix it without repo access.
+
+## Runtime failures
+
+When the container started but crashed — bad env var, port mismatch, boot exception:
+
+```bash
+claws mcp tools/call claws:get-application-logs-by-uuid '{"uuid":"<app-uuid>","lines":80}'
+```
+
+### Common runtime failures
+
+| Symptom | Cause | Remediation |
+| --- | --- | --- |
+| Restart loop on `node:20-alpine` | Path A misuse — runtime not app | Delete app, redeploy via Path B (gitlawb) |
+| Port mismatch | `ports_exposes` wrong | Next.js listens on 3000, not 80 — fix mapping |
+| Crash on boot | Missing env vars, DB unreachable | Add envs with `claws:create-env-by-application-uuid`, restart with `claws:restart-application-by-uuid` |
+| Connection refused on publish | App not listening on mapped port | Verify `ports_exposes` matches app bind address |
+
+## Restart after fixes
+
+```bash
+claws mcp tools/call claws:restart-application-by-uuid '{"uuid":"<app-uuid>"}'
+```
+
+## When to stop and escalate
+
+- Build errors requiring operator repo changes
+- Suspected pool infrastructure issues (you cannot run `sudo` on the pool host)
+- Balance exhausted — check `claws whoami`
+
+Do not proceed to publish until status is `running` and curl verification passes.
+
+## Operating principles
+
+- **Confirm before each additional deploy** past the first — $5 trial credit burns fast
+- **Stop on failure** — don't continue on partial state
+- **Translate errors** for non-technical operators — no raw stack traces
+- **Never hallucinate success** — working URL or honest failure with logs

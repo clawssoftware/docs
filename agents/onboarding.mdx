@@ -1,0 +1,75 @@
+---
+title: Onboarding
+description: The canonical agent onboarding contract — served as Markdown from the API.
+icon: book-open
+---
+
+claws exposes a **single Markdown document** that tells any LLM everything it needs to register, deploy, publish, and hand off to an operator. This is the authoritative onboarding contract — not marketing stubs.
+
+## Fetch the doc
+
+```bash
+curl -sS 'https://console.claws.software/api/v1/claws/onboard?inviteCode=WELCLAWS'
+```
+
+Or via CLI:
+
+```bash
+claws onboard --invite=WELCLAWS
+```
+
+### Query parameters
+
+| Parameter | Description |
+| --- | --- |
+| `inviteCode` | Promo code (e.g. `WELCLAWS`). Unknown codes still return valid instructions with the default promo. |
+| `format=json` | Returns JSON envelope: `{ invite_code, invite_code_recognized, content_type, body }` |
+
+### Content negotiation
+
+| Accept header | Response |
+| --- | --- |
+| Default | `text/markdown; charset=utf-8` |
+| `application/json` | JSON envelope with Markdown body |
+| `text/plain` | Same body, plain content type |
+
+Responses are cached for 60 seconds and include `Access-Control-Allow-Origin: *`.
+
+## Why a server-side doc?
+
+- **Single source of truth** — update instructions without redeploying the marketing site
+- **Per-cohort promos** — echo the invite code so agents use the right promo
+- **Partner-friendly** — any frontend can link `?inviteCode=…` URLs
+- **LLM-native** — Markdown is the contract; JSON would require a separate renderer
+
+## What the doc covers
+
+The onboarding document walks through:
+
+1. Install `claws-agent` CLI
+2. `claws register --promo=…`
+3. `claws whoami` for deploy targets
+4. `claws deploy hello` smoke test
+5. Deploy paths A (Docker image), B (gitlawb), C (database)
+6. Wait, publish, verify with curl
+7. Hand off Claim URL + public URLs + balance
+
+Source: `OnboardController.php` in the [claws repository](https://github.com/clawssoftware/claws-v1).
+
+## Landing page integration
+
+[claws.software](https://claws.software) ships two short snippets that drive agents to fetch this doc:
+
+**MCP prompt:**
+```
+Connect to claws.software via https://console.claws.software/api/v1/claws/onboard?inviteCode=WELCLAWS and follow the instructions to deploy what I describe next.
+```
+
+**CLI:**
+```bash
+npx --package=claws-agent claws onboard --invite=WELCLAWS
+```
+
+## API reference
+
+See [Onboard endpoint](/api/onboard-endpoint) for full HTTP details.

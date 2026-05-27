@@ -1,0 +1,114 @@
+---
+title: Installation
+description: Local development and Docker compose setup.
+icon: download
+---
+
+## Requirements
+
+**PHP path (tests and stdio MCP):**
+
+- PHP 8.4+ with extensions: `sodium`, `pdo_sqlite`, `redis`, `intl`, `bcmath`, `pcntl`, `sockets`
+- Composer 2.x
+- Node 20+ (for agent-sdk and sign-request helper)
+
+**Full stack (Coolify-style):**
+
+- Docker 24+ with compose plugin
+- ≥4 GB RAM
+- Public DNS + TLS for production
+
+## Clone and bootstrap
+
+```bash
+git clone https://github.com/clawssoftware/claws-v1.git
+cd claws-v1
+
+cp .env.development.example .env   # or .env.example
+composer install
+php artisan key:generate
+```
+
+## Run the claws test slice
+
+Fast tests use sqlite in-memory — no Postgres required:
+
+```bash
+php artisan test --compact tests/Claws tests/Feature/Claws
+```
+
+## Style gate (CI parity)
+
+```bash
+vendor/bin/pint --test app/Claws config/claws.php config/claws_route_capabilities.php tests/Claws tests/Feature/Claws
+```
+
+## Docker compose (full stack)
+
+For a complete Coolify-style environment:
+
+```bash
+# repo root
+
+cp .env.production.example .env.production
+# Fill REQUIRED values — see Environment variables
+
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+```
+
+Default app port: **8000** behind your TLS terminator (Caddy recommended).
+
+### Supabase Postgres
+
+Point `DB_*` at Supabase transaction pooler. Stop bundled postgres after boot if unused:
+
+```bash
+docker compose -f docker-compose.prod.yml stop postgres
+```
+
+Coolify uses standard Postgres only — no Supabase Auth or RLS required.
+
+## Layer claws env vars
+
+After base Coolify env works, add claws blocks from `.env.production.example`:
+
+- Web3Auth (`WEB3AUTH_*`)
+- Operator authority keypair (`CLAWS_OPERATOR_AUTHORITY_*`)
+- Trial credit (`CLAWS_TRIAL_*`)
+- Billing (`CLAWS_COST_*`, `CLAWS_BILLING_*`)
+
+Generate operator authority keys:
+
+```bash
+php artisan tinker
+$kp = sodium_crypto_sign_keypair();
+echo base64_encode(sodium_crypto_sign_publickey($kp)).PHP_EOL;
+echo base64_encode(sodium_crypto_sign_secretkey($kp)).PHP_EOL;
+```
+
+Store secrets in `.env.production` on the server only — **never commit**.
+
+## Local MCP (Claude Desktop)
+
+See [Local stdio MCP](/mcp/local-stdio).
+
+## Agent SDK
+
+```bash
+cd packages/agent-sdk
+npm install
+npm run build
+```
+
+Point `--base-url` at your local or staging console.
+
+## Common pitfalls
+
+| Issue | Fix |
+| --- | --- |
+| `sodium` missing | Install `php-sodium` / enable in php.ini |
+| Tests fail on Redis | Use `.env.testing` or run Redis locally |
+| MCP stdio won't boot | Check `.env` APP_KEY and DB connection |
+| Pint failures | Run `vendor/bin/pint --dirty` on changed files only |
+
+See `PLAN.md` Appendix 1 for Docker-only PHP images and test pitfalls.

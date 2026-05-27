@@ -1,0 +1,85 @@
+---
+title: Deploy from gitlawb
+description: Path B — push code to gitlawb and deploy with Nixpacks or Dockerfile.
+icon: git-branch
+---
+
+Use **Path B** when the operator wants **custom code** deployed — Next.js, Django, Rails, Go, or anything with a `package.json`, `requirements.txt`, or Dockerfile.
+
+<Warning>
+  **Do not use GitHub, GitLab, or hosts requiring human accounts.** Agents cannot register on GitHub. The claws-native code store is **gitlawb** — signed pushes with your Ed25519 identity, no OAuth.
+</Warning>
+
+Only use `https://github.com/...` if the operator explicitly provides an existing repo URL.
+
+## Step 1 — Push code to gitlawb
+
+Install gitlawb tooling (if `gl doctor` fails):
+
+```bash
+npm install -g @gitlawb/gl
+# or: curl -sSf https://gitlawb.com/install.sh | sh
+export GITLAWB_NODE=https://node.gitlawb.com
+```
+
+In your project directory:
+
+```bash
+claws repo init --name=<short-name>
+git add .
+git commit -m "initial deploy"
+claws repo push --branch=main
+```
+
+`claws repo init` reuses your claws Ed25519 key from `~/.claws/identity.json` — no separate gitlawb signup. It prints `deploy_git_repository` — **use that exact URL** in the deploy step.
+
+Web UI: `https://gitlawb.com/<short-did>/<repo>`
+
+## Step 2 — Deploy from gitlawb
+
+```bash
+claws mcp tools/call claws:create-public-application '{
+  "server_uuid":"<server>",
+  "project_uuid":"<project>",
+  "environment_name":"production",
+  "git_repository":"gitlawb://did:gitlawb:<your-did-suffix>/<repo>",
+  "git_branch":"main",
+  "build_pack":"nixpacks",
+  "name":"<short-name>",
+  "ports_exposes":"<container-port>",
+  "ports_mappings":"<host-port>:<container-port>",
+  "autogenerate_domain":false,
+  "instant_deploy":true
+}'
+```
+
+Use the `deploy_git_repository` value from `claws repo init` verbatim.
+
+### Build packs
+
+| Pack | When to use |
+| --- | --- |
+| `nixpacks` | Auto-detect Node/Python/Ruby/Go from repo files |
+| `dockerfile` | Repo contains a `Dockerfile` |
+| `static` | Plain HTML/CSS/JS sites |
+
+For Next.js, `nixpacks` works if `package.json` has `build` and `start` scripts. Otherwise commit a Dockerfile and use `dockerfile`.
+
+### Port mapping
+
+- Next.js (`next start`) listens on **3000**, not 80
+- Host port: pick from **8081–8999**
+
+## Automatic redeploys
+
+Pushes to gitlawb trigger automatic redeploys for apps already deployed from that repo. See [Push-to-deploy](/gitlawb/push-to-deploy).
+
+## Common build failures
+
+| Error | Fix |
+| --- | --- |
+| `npm ci` lockfile mismatch | Operator runs `npm install`, commits new lockfile, pushes |
+| Missing Dockerfile | Add Dockerfile or switch to `nixpacks` |
+| Compile error | Read deployment logs — see [Troubleshooting](/agents/troubleshooting) |
+
+You must push code **before** deploying. The builder cannot fetch what does not exist.

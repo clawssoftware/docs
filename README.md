@@ -1,55 +1,30 @@
-# Mintlify Starter Kit
+# docs.claws.software
 
-Use the starter kit to get your docs deployed and ready to customize.
+Mintlify documentation for [claws.software](https://claws.software).
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+This directory contains **public documentation only**. Do not commit secrets, production credentials, IP addresses, or operator keys. Use placeholders and the committed `*.example` templates in the main repo when documenting environment variables.
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
-
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
-
-## AI-assisted writing
-
-Set up your AI coding tool to work with Mintlify:
+## Local preview
 
 ```bash
-npx skills add https://mintlify.com/docs
+npx mintlify dev
 ```
 
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
+Run from this `docs/` directory. Requires Node 18+.
 
-See the [AI tools guides](/ai-tools) for tool-specific setup.
+## Deploy
 
-## Development
+Connect this folder to [Mintlify](https://mintlify.com) with `docs/` as the docs root (or point Mintlify at this repo and set the docs path to `docs/`).
 
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
+## Source of truth
 
-```
-npm i -g mint
-```
+When docs and code disagree, prefer:
 
-Run the following command at the root of your documentation, where your `docs.json` is located:
+1. `app/Http/Controllers/Api/Claws/OnboardController.php` — canonical agent onboarding
+2. `packages/agent-sdk/README.md` — CLI reference
+3. `.env.production.example` — safe env var names (never copy real values)
+4. `config/claws.php` — billing and feature flags
 
-```
-mint dev
-```
+## Updating
 
-View your local preview at `http://localhost:3000`.
-
-## Publishing changes
-
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
-
-## Need help?
-
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+After changing agent flows, update `agents/onboarding.mdx` and the onboard endpoint docs to stay aligned with `OnboardController.php`.
